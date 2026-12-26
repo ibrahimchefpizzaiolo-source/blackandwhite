@@ -348,7 +348,8 @@
         <div id="tMeta" style="font-size:14px;margin-bottom:10px;"></div>
         <div id="tItems" class="cart-list" style="text-align:right;"></div>
         <div id="tTotal" style="font-size:18px;font-weight:800;color:var(--primary);margin:10px 0;"></div>
-        <button class="btn-primary" id="soundBtn" style="width:100%;margin-bottom:8px;">🔔 تفعيل التنبيه الصوتي عند الجاهزية</button>
+        <button class="btn-primary" id="soundBtn" style="width:100%;margin-bottom:8px;">🔔 تفعيل التنبيه الطويل والاهتزاز</button>
+        <button class="btn-outline" id="testAlertBtn" style="width:100%;margin-bottom:8px;">🔊 تجربة الصوت والاهتزاز</button>
         <button class="btn-outline" id="newOrderBtn" style="width:100%;">➕ طلب جديد</button>
       </div>
     </div>
@@ -427,7 +428,6 @@
     let menuItems = [];
     let selectedCat = "";
     let searchText = "";
-    // cartEntryKey -> { item, qty, supplements: [ { name, price, qty } ] }
     let cart = {};
     let pendingSuppItem = null;
     let orderType = "takeaway";
@@ -435,6 +435,7 @@
     let soundEnabled = false;
     let lastStatus = "";
     let localCoords = null;
+    let audioCtx = null;
 
     const el = (id) => document.getElementById(id);
 
@@ -575,19 +576,62 @@
       return `${y}${m}${day}`;
     }
 
-    function playBeep() {
-      if (!soundEnabled) return;
+    function ensureAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function triggerVibration() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        gain.gain.setValueAtTime(0.25, ctx.currentTime);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.45);
+        if (typeof navigator.vibrate === "function") {
+          navigator.vibrate([500, 200, 500, 200, 800, 250, 800]);
+        }
+      } catch (e) {}
+    }
+
+    function playLongAlert() {
+      triggerVibration();
+      try {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const notes = [
+          { f: 784, d: 0.35 }, { f: 988, d: 0.35 }, { f: 1175, d: 0.55 },
+          { f: 784, d: 0.35 }, { f: 988, d: 0.35 }, { f: 1175, d: 0.75 },
+          { f: 1046, d: 0.25 }, { f: 1318, d: 0.9 }
+        ];
+        let t = ctx.currentTime + 0.03;
+        notes.forEach((n) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(n.f, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(0.45, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + n.d + 0.02);
+          t += n.d + 0.09;
+        });
+      } catch (e) {}
+    }
+
+    function showSystemNotification(title, body) {
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(title, {
+            body,
+            vibrate: [500, 200, 500, 200, 800],
+            tag: "yallago-order-alert",
+            renotify: true
+          });
+        }
       } catch (e) {}
     }
 
@@ -959,7 +1003,8 @@
         el("tStatus").style.background = info.color;
 
         if (lastStatus && lastStatus !== st && (st === "ready" || st === "out_for_delivery" || st === "ontheway")) {
-          playBeep();
+          if (soundEnabled) playLongAlert();
+          showSystemNotification(el("shopName").textContent || "Yalla Go", info.text);
         }
         lastStatus = st;
 
@@ -1014,10 +1059,21 @@
       });
     }
 
-    el("soundBtn").onclick = () => {
+    el("soundBtn").onclick = async () => {
       soundEnabled = true;
-      playBeep();
-      el("soundBtn").textContent = "🔊 التنبيه الصوتي مُفعّل";
+      ensureAudioContext();
+      if ("Notification" in window && Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+        } catch (e) {}
+      }
+      playLongAlert();
+      el("soundBtn").textContent = "🔊 التنبيه الطويل والاهتزاز مُفعّلان";
+    };
+
+    el("testAlertBtn").onclick = () => {
+      soundEnabled = true;
+      playLongAlert();
     };
 
     el("newOrderBtn").onclick = () => {

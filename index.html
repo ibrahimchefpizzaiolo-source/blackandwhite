@@ -3,438 +3,422 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#7c1d27" />
-  <title>Yalla Go — القائمة والطلب</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <title>Yalla Go - اطلب الآن</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Yalla Go" />
   <style>
     :root {
-      --bg: #f6efe6;
-      --card: #fffdf9;
-      --ink: #241918;
-      --muted: #6e5d58;
-      --accent: #7c1d27;
-      --accent-2: #b88b4a;
-      --border: #e3d3be;
-      --ok: #1b6e43;
-      --err: #a61b29;
-      --shadow: 0 8px 24px rgba(36, 25, 24, 0.08);
+      --bg: #FBF3E6;
+      --primary: #7E0F1C;
+      --primary-dark: #580A13;
+      --primary-text: #FFFFFF;
+      --text: #3A0B10;
+      --card: #FFFBF5;
+      --accent: #D4A24C;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     body {
       margin: 0;
-      font-family: "Cairo", system-ui, -apple-system, sans-serif;
+      padding: 0 0 90px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
       background: var(--bg);
-      color: var(--ink);
-      padding-bottom: 108px;
+      color: var(--text);
     }
-
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(246, 239, 230, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--primary-text);
+      padding: 18px 16px 20px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
     }
+    header h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: 0.5px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
 
-    .header-row {
-      max-width: 720px;
-      margin: 0 auto;
+    .container { max-width: 680px; margin: 0 auto; padding: 12px 14px; }
+
+    .search-box {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-
-    .brand { display: flex; flex-direction: column; }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--accent);
-      line-height: 1.1;
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 15px;
+      color: var(--text);
     }
-
-    .brand span { font-size: 0.78rem; color: var(--muted); }
-
-    .status-pill {
-      font-size: 0.75rem;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .cats {
-      max-width: 720px;
-      margin: 10px auto 0;
+    .chips {
       display: flex;
       gap: 8px;
       overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
       scrollbar-width: none;
-      padding-bottom: 2px;
     }
-    .cats::-webkit-scrollbar { display: none; }
-
-    .cat-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
       white-space: nowrap;
-    }
-
-    .cat-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    main {
-      max-width: 720px;
-      margin: 14px auto 0;
-      padding: 0 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .item-card {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1.5px solid var(--accent);
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 12px 14px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--accent);
+    }
+
+    .menu-item {
+      background: var(--card);
+      border: 1.5px solid var(--accent);
+      border-radius: 20px;
+      padding: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-
-    .qty-controls {
+    .thumb-box {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      border: 1px solid var(--accent);
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 28px;
+    }
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title { font-size: 16px; font-weight: 800; margin-bottom: 2px; }
+    .item-cat { font-size: 12px; opacity: 0.7; margin-bottom: 6px; }
+    .item-price { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .qty-ctrl {
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 44px;
-      justify-content: center;
-    }
-
-    .add-btn, .qty-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 1.2rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-
-    .qty-btn.minus {
-      background: #efe2d2;
-      color: var(--accent);
-      font-size: 1.1rem;
-    }
-
-    .qty-num { font-weight: 800; min-width: 18px; text-align: center; }
-
-    .item-info { flex: 1; text-align: right; min-width: 0; }
-    .item-title { font-weight: 800; font-size: 1rem; margin: 0; }
-    .item-cat { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .item-price { font-weight: 800; color: var(--accent); margin-top: 4px; font-size: 0.95rem; }
-
-    .badge-supp {
-      display: inline-block;
-      margin-right: 6px;
-      font-size: 0.7rem;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #f5eadc;
-      color: var(--accent);
-      border: 1px solid var(--border);
-      font-weight: 700;
-    }
-
-    .item-thumb {
-      width: 72px;
-      height: 72px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: #faf3e8;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
       flex-shrink: 0;
     }
+    .btn-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .btn-circle.minus {
+      background: var(--card);
+      color: var(--primary);
+    }
+    .qty-val { font-size: 16px; font-weight: 800; min-width: 22px; text-align: center; }
 
-    .item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .item-fallback { font-size: 1.75rem; line-height: 1; }
-
-    .checkout-bar {
+    .cart-bar {
       position: fixed;
+      bottom: 0;
       left: 0;
       right: 0;
-      bottom: 0;
-      z-index: 30;
       background: var(--card);
-      border-top: 1px solid var(--border);
+      border-top: 2px solid var(--accent);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
       padding: 12px 16px;
-      box-shadow: 0 -8px 24px rgba(36, 25, 24, 0.1);
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.12);
+      z-index: 50;
     }
-
-    .checkout-inner {
-      max-width: 720px;
+    .cart-inner {
+      max-width: 680px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-
-    .checkout-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 12px 20px;
-      font-family: inherit;
+    .cart-sum { font-size: 15px; font-weight: 800; }
+    .cart-sum small { display: block; font-size: 12px; opacity: 0.75; font-weight: 600; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: var(--primary-text);
+      border: 2px solid var(--accent);
+      border-radius: 18px;
+      padding: 12px 22px;
+      font-size: 15px;
       font-weight: 800;
-      font-size: 0.98rem;
       cursor: pointer;
     }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    .checkout-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .totals { text-align: left; }
-    .totals strong { display: block; font-size: 1.05rem; }
-    .totals span { font-size: 0.8rem; color: var(--muted); }
-
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(20, 14, 13, 0.55);
+      background: rgba(0,0,0,0.55);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 50;
+      z-index: 100;
     }
-    .modal-backdrop.open { display: flex; }
-
+    .modal-bg.open { display: flex; }
     .modal {
+      background: var(--card);
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
       max-height: 90vh;
       overflow-y: auto;
-      background: var(--card);
-      border-radius: 24px 24px 0 0;
-      padding: 20px 18px 28px;
-      box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.22);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 18px 16px 28px;
+      border-top: 3px solid var(--accent);
     }
-
-    .modal h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--accent); }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
-    .field input, .field textarea, .field select {
+    .modal h2 { margin: 0 0 12px; font-size: 19px; text-align: center; }
+    .type-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .type-btn {
+      padding: 10px 6px;
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+    .type-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field textarea {
       width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--accent);
+      background: #fff;
+      font-size: 15px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .loc-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .loc-status { font-size: 12px; opacity: 0.85; font-weight: 700; }
+    .cart-list {
+      background: var(--bg);
+      border-radius: 14px;
       padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      background: #fff;
-      color: var(--ink);
-    }
-
-    .supp-box {
-      background: #faf3e8;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
       margin-bottom: 12px;
+      font-size: 14px;
     }
-
-    .supp-title {
-      font-size: 0.88rem;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 8px;
+    .cart-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(0,0,0,0.12);
     }
-
-    .supp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-
-    .supp-chip {
-      border: 1px solid var(--border);
+    .cart-list-row:last-child { border-bottom: none; }
+    .track-item-left { display: flex; align-items: center; gap: 8px; }
+    .track-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--accent);
       background: #fff;
-      color: var(--ink);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
+      flex-shrink: 0;
     }
 
-    .supp-chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
+    .track-card {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 24px;
+      padding: 20px 16px;
+      text-align: center;
+      margin-top: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .ticket-num {
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 20px;
       color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      margin: 8px 0 12px;
     }
-
-    .gps-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
-    .secondary-btn {
-      border: 1px solid var(--border);
-      background: #f5eadc;
-      color: var(--ink);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-family: inherit;
-      font-weight: 700;
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 800;
       cursor: pointer;
+      margin-top: 8px;
     }
-
-    .summary-box {
-      background: #faf3e8;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin: 12px 0;
-      font-size: 0.9rem;
-    }
-
-    .summary-line { display: flex; justify-content: space-between; margin: 4px 0; gap: 8px; }
-    .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; min-height: 20px; }
-    .msg.ok { color: var(--ok); }
-    .msg.err { color: var(--err); }
-    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
-    .modal-actions .checkout-btn { flex: 1; }
+    .empty { text-align: center; padding: 30px 10px; opacity: 0.7; font-size: 15px; }
   </style>
 </head>
 <body>
+
   <header>
-    <div class="header-row">
-      <div class="brand">
-        <h1>Yalla Go</h1>
-        <span>طلب سريع وتوصيل GPS</span>
-      </div>
-      <div class="status-pill" id="connStatus">جاري التحميل...</div>
-    </div>
-    <div class="cats" id="catsBar"></div>
+    <h1 id="shopName">Yalla Go</h1>
+    <p id="shopWelcome">اطلب وجبتك المفضلة وتابعها لحظة بلحظة</p>
   </header>
 
-  <main id="menuList"></main>
+  <div class="container">
+    <div id="menuSection">
+      <div class="search-box">
+        <span>🔍</span>
+        <input id="searchInput" type="text" placeholder="ابحث عن بيتزا، برغر، طاكوس..." />
+      </div>
+      <div class="chips" id="catChips"></div>
+      <div id="menuList"><div class="empty">جاري تحميل المنيو...</div></div>
+    </div>
 
-  <div class="checkout-bar">
-    <div class="checkout-inner">
-      <button class="checkout-btn" id="openCheckoutBtn" disabled>إتمام الطلب</button>
-      <div class="totals">
-        <strong id="subtotalText">0 دج</strong>
-        <span id="cartCountText">0 عنصر في السلة</span>
+    <div id="trackSection" style="display:none;">
+      <div class="track-card">
+        <div style="font-size:13px;font-weight:700;opacity:0.75;">رقم تذكرتك</div>
+        <div class="ticket-num" id="tNum">--</div>
+        <div class="status-badge" id="tStatus" style="background:#EF6C00;">جديدة</div>
+        <div id="tMeta" style="font-size:14px;margin-bottom:10px;"></div>
+        <div id="tItems" class="cart-list" style="text-align:right;"></div>
+        <div id="tTotal" style="font-size:18px;font-weight:800;color:var(--primary);margin:10px 0;"></div>
+        <button class="btn-primary" id="soundBtn" style="width:100%;margin-bottom:8px;">🔔 تفعيل التنبيه الصوتي عند الجاهزية</button>
+        <button class="btn-outline" id="newOrderBtn" style="width:100%;">➕ طلب جديد</button>
       </div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="checkoutModal" aria-hidden="true">
+  <div class="cart-bar" id="cartBar">
+    <div class="cart-inner">
+      <div class="cart-sum">
+        <span id="barTotal">0 دج</span>
+        <small id="barCount">0 وجبة في السلة</small>
+      </div>
+      <button class="btn-primary" id="openCheckoutBtn" disabled>إتمام الطلب</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="checkoutModal">
     <div class="modal">
       <h2>تأكيد الطلب</h2>
-
-      <div class="supp-box" id="suppSection" style="display:none;">
-        <div class="supp-title">إضافات (supplément) للطلب</div>
-        <div class="field" style="margin-bottom:8px;">
-          <label for="suppTargetItem">ربط الإضافة بوجبة</label>
-          <select id="suppTargetItem"></select>
-        </div>
-        <div class="supp-chips" id="suppChips"></div>
+      <div class="type-row">
+        <div class="type-btn active" data-type="takeaway">🛍️ سفري</div>
+        <div class="type-btn" data-type="dinein">🍽️ على الطاولة</div>
+        <div class="type-btn" data-type="delivery">🛵 توصيل</div>
       </div>
 
       <div class="field">
-        <label for="customerName">الاسم</label>
-        <input id="customerName" type="text" placeholder="مثال: أمين" />
+        <label>الاسم الكامل *</label>
+        <input id="cName" type="text" placeholder="مثال: كريم" />
       </div>
-
       <div class="field">
-        <label for="customerPhone">رقم الهاتف (05 / 06 / 07)</label>
-        <input id="customerPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="0550123456" />
+        <label>رقم الهاتف الجزائري *</label>
+        <input id="cPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="05 / 06 / 07..." />
+      </div>
+      <div class="field" id="addrField" style="display:none;">
+        <label>عنوان التوصيل *</label>
+        <textarea id="cAddr" rows="2" placeholder="الحي، الشارع، رقم العمارة..."></textarea>
       </div>
 
-      <div class="field">
-        <label>الموقع الجغرافي للتوصيل</label>
-        <div class="gps-row">
-          <button type="button" class="secondary-btn" id="gpsBtn">تحديد موقعي GPS</button>
-          <span id="gpsInfo" style="font-size:0.82rem;color:var(--muted);">لم يُحدَّد بعد (استلام من المحل)</span>
-        </div>
+      <div class="loc-row">
+        <button type="button" class="btn-outline" id="pickLocBtn" style="margin-top:0;">📍 تأكيد الموقع المحلي</button>
+        <span class="loc-status" id="locStatus">لم يُحدَّد بعد</span>
       </div>
 
-      <div class="field">
-        <label for="customerNote">ملاحظات إضافية</label>
-        <textarea id="customerNote" rows="2" placeholder="الطابق، بدون حار..."></textarea>
-      </div>
+      <div class="cart-list" id="checkoutSummary"></div>
+      <div id="checkoutTotal" style="text-align:center;font-size:18px;font-weight:800;color:var(--primary);margin-bottom:12px;"></div>
 
-      <div class="summary-box" id="orderItemsSummary"></div>
-
-      <div class="summary-box">
-        <div class="summary-line"><span>مجموع الوجبات والإضافات:</span><strong id="sumFood">0 دج</strong></div>
-        <div class="summary-line"><span>المسافة التقديرية:</span><strong id="sumDist">—</strong></div>
-        <div class="summary-line"><span>رسوم التوصيل:</span><strong id="sumDelivery">0 دج</strong></div>
-        <div class="summary-line"><span>الإجمالي النهائي:</span><strong id="sumTotal">0 دج</strong></div>
-      </div>
-
-      <div class="msg" id="checkoutMsg"></div>
-
-      <div class="modal-actions">
-        <button type="button" class="secondary-btn" id="closeCheckoutBtn">إغلاق</button>
-        <button type="button" class="checkout-btn" id="submitOrderBtn">إرسال الطلب</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-primary" id="sendOrderBtn" style="flex:2;">إرسال الطلب الآن</button>
+        <button class="btn-outline" id="closeModalBtn" style="flex:1;margin-top:0;">إغلاق</button>
       </div>
     </div>
   </div>
 
-  <script>
-    const DB_URL = "https://yallagopr-default-rtdb.europe-west1.firebasedatabase.app";
-    const SHOP_COORDS = { lat: 35.095047, lng: -1.862395 };
-    const RAW_BASE =
-      "https://raw.githubusercontent.com/ibrahimchefpizzaiolo-source/blackandwhite/refs/heads/main";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase, ref, onValue, push, set, runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const state = {
-      items: [],
-      categories: ["الكل"],
-      activeCategory: "الكل",
-      cart: {},
-      suppLinks: {},
-      userCoords: null,
-      deliveryFee: 0,
-      roadKm: null
-    };
+    const RAW_BASE = "https://raw.githubusercontent.com/ibrahimchefpizzaiolo-source/blackandwhite/refs/heads/main";
+    const app = initializeApp({
+      databaseURL: "https://yallagopr-default-rtdb.europe-west1.firebasedatabase.app"
+    });
+    const db = getDatabase(app);
 
-    function isSupplement(item) {
-      const cat = String(item?.category || "").trim().toLowerCase();
-      return cat === "supplément" || cat === "supplement" || cat === "supplements" || cat === "إضافات";
-    }
+    let menuItems = [];
+    let selectedCat = "";
+    let searchText = "";
+    let cart = {};
+    let orderType = "takeaway";
+    let deliveryFeeSetting = 0;
+    let soundEnabled = false;
+    let lastStatus = "";
+    let localCoords = null;
 
-    function sanitizeImgKey(imgField) {
-      return String(imgField || "")
-        .trim()
-        .replace(/^\/+|\/+$/g, "")
-        .replace(/^images\//i, "")
-        .replace(/\.(png|jpe?g|webp|gif)$/i, "");
+    const el = (id) => document.getElementById(id);
+
+    function isValidDzPhone(raw) {
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (!/^0[567]\d{8}$/.test(digits)) return false;
+      if (/^(\d)\1{9}$/.test(digits)) return false;
+      if (/0123456789|1234567890|9876543210/.test(digits)) return false;
+      if (/(\d)\1{6,}/.test(digits)) return false;
+      return true;
     }
 
     function buildImgCandidates(imgField) {
-      const clean = sanitizeImgKey(imgField);
+      const clean = String(imgField || "").trim()
+        .replace(/^\/+|\/+$/g, "")
+        .replace(/^images\//i, "")
+        .replace(/\.(png|jpe?g|webp|gif)$/i, "");
       if (!clean) return [];
       const exts = ["png", "jpg", "jpeg", "webp"];
       const urls = [];
@@ -447,473 +431,427 @@
     function fallbackEmoji(category = "") {
       const c = String(category).toLowerCase();
       if (c.includes("suppl")) return "🧀";
-      if (c.includes("burger")) return "🍔";
       if (c.includes("pizza")) return "🍕";
-      if (c.includes("grill")) return "🍢";
-      if (c.includes("plat")) return "🍽️";
-      if (c.includes("poutine") || c.includes("sandwich")) return "🥪";
+      if (c.includes("burger")) return "🍔";
+      if (c.includes("tacos") || c.includes("sandwich")) return "🌮";
       return "🍽️";
     }
 
-    function isValidDzPhone(raw) {
-      const digits = String(raw || "").replace(/\D/g, "");
-      if (!/^0[567]\d{8}$/.test(digits)) return false;
-      if (/^(\d)\1{9}$/.test(digits)) return false;
-      if (/0123456789|1234567890|9876543210/.test(digits)) return false;
-      if (/(\d)\1{6,}/.test(digits)) return false;
-      return true;
-    }
-
-    function haversineKm(a, b) {
-      const R = 6371;
-      const toRad = (d) => (d * Math.PI) / 180;
-      const dLat = toRad(b.lat - a.lat);
-      const dLng = toRad(b.lng - a.lng);
-      const h =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
-      return 2 * R * Math.asin(Math.sqrt(h));
-    }
-
-    function calcDelivery(userCoords) {
-      if (!userCoords) return { km: null, fee: 0 };
-      const straightKm = haversineKm(SHOP_COORDS, userCoords);
-      const roadKm = straightKm * 1.5;
-      let fee = 100;
-      if (roadKm > 2) {
-        const extraKm = Math.ceil(roadKm - 2);
-        fee += extraKm * 50;
-      }
-      return { km: Number(roadKm.toFixed(1)), fee };
-    }
-
-    function formatDzd(n) {
-      return `${Number(n || 0).toLocaleString("ar-DZ")} دج`;
-    }
-
-    function getCartTotals() {
-      let count = 0;
-      let subtotal = 0;
-      for (const item of state.items) {
-        const qty = state.cart[item.id] || 0;
-        if (qty > 0) {
-          count += qty;
-          subtotal += qty * Number(item.price || 0);
-        }
-      }
-      return { count, subtotal };
-    }
-
-    function renderCategories() {
-      const bar = document.getElementById("catsBar");
-      bar.innerHTML = "";
-      for (const cat of state.categories) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `cat-btn ${state.activeCategory === cat ? "active" : ""}`;
-        btn.textContent = cat;
-        btn.onclick = () => {
-          state.activeCategory = cat;
-          renderCategories();
-          renderMenu();
-        };
-        bar.appendChild(btn);
-      }
-    }
-
-    function attachSmartImage(thumbEl, item) {
-      const candidates = buildImgCandidates(item.img);
-      const emoji = fallbackEmoji(item.category);
+    function attachSmartImg(container, imgField, category, altText) {
+      container.innerHTML = "";
+      const candidates = buildImgCandidates(imgField);
       if (!candidates.length) {
-        thumbEl.innerHTML = `<span class="item-fallback">${emoji}</span>`;
+        container.textContent = fallbackEmoji(category);
         return;
       }
       const img = document.createElement("img");
-      img.alt = item.name || "وجبة";
+      img.alt = altText || "وجبة";
       img.loading = "lazy";
       let idx = 0;
       img.onerror = () => {
         idx += 1;
         if (idx < candidates.length) img.src = candidates[idx];
-        else thumbEl.innerHTML = `<span class="item-fallback">${emoji}</span>`;
+        else container.textContent = fallbackEmoji(category);
       };
       img.src = candidates[0];
-      thumbEl.innerHTML = "";
-      thumbEl.appendChild(img);
+      container.appendChild(img);
+    }
+
+    function requestLocalLocation() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          reject(new Error("الموقع الجغرافي غير مدعوم على هذا الجهاز"));
+          return;
+        }
+        el("locStatus").textContent = "جاري تحديد الموقع...";
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            localCoords = {
+              lat: Number(pos.coords.latitude.toFixed(6)),
+              lng: Number(pos.coords.longitude.toFixed(6))
+            };
+            try {
+              localStorage.setItem("yallago_last_coords", JSON.stringify(localCoords));
+            } catch (e) {}
+            el("locStatus").textContent = `${localCoords.lat}, ${localCoords.lng}`;
+            resolve(localCoords);
+          },
+          () => {
+            el("locStatus").textContent = "تعذر الحصول على الموقع";
+            reject(new Error("تعذر تأكيد الموقع المحلي"));
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
+
+    function getShiftKey() {
+      const now = new Date();
+      const algiersStr = now.toLocaleString("en-US", { timeZone: "Africa/Algiers" });
+      const d = new Date(algiersStr);
+      d.setHours(d.getHours() - 6);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}${m}${day}`;
+    }
+
+    function playBeep() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    onValue(ref(db, "settings"), (snap) => {
+      if (!snap.exists()) return;
+      const s = snap.val();
+      const shop = s.ticket?.shop || s.shopName || "Yalla Go";
+      const welcome = s.ticket?.welcome || "اطلب وجبتك المفضلة وتابعها لحظة بلحظة";
+      el("shopName").textContent = shop;
+      el("shopWelcome").textContent = welcome;
+      deliveryFeeSetting = Number(s.deliveryFee || s.deliveryPrice || 0);
+      if (s.theme) {
+        if (s.theme.bg) document.documentElement.style.setProperty("--bg", s.theme.bg);
+        if (s.theme.btn) document.documentElement.style.setProperty("--primary", s.theme.btn);
+        if (s.theme.btnText) document.documentElement.style.setProperty("--primary-text", s.theme.btnText);
+        if (s.theme.text) document.documentElement.style.setProperty("--text", s.theme.text);
+      }
+    });
+
+    onValue(ref(db, "menu"), (snap) => {
+      menuItems = [];
+      if (snap.exists()) {
+        snap.forEach((c) => {
+          const v = c.val() || {};
+          menuItems.push({
+            key: c.key,
+            category: String(v.category || "").trim(),
+            name: String(v.name || "").trim(),
+            price: Number(v.price || 0),
+            img: String(v.img || c.key || "")
+          });
+        });
+      }
+      menuItems.sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+      renderChips();
+      renderMenu();
+    });
+
+    function renderChips() {
+      const box = el("catChips");
+      box.innerHTML = "";
+      const cats = [""];
+      menuItems.forEach((i) => {
+        if (i.category && !cats.includes(i.category)) cats.push(i.category);
+      });
+      cats.forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "chip" + (selectedCat === c ? " active" : "");
+        div.textContent = c === "" ? "الكل" : c;
+        div.onclick = () => {
+          selectedCat = c;
+          renderChips();
+          renderMenu();
+        };
+        box.appendChild(div);
+      });
     }
 
     function renderMenu() {
-      const list = document.getElementById("menuList");
+      const list = el("menuList");
       list.innerHTML = "";
-      const filtered =
-        state.activeCategory === "الكل"
-          ? state.items
-          : state.items.filter((i) => i.category === state.activeCategory);
-
+      const q = searchText.toLowerCase();
+      const filtered = menuItems.filter((it) => {
+        if (selectedCat && it.category !== selectedCat) return false;
+        const full = `${it.category} ${it.name}`.toLowerCase();
+        if (q && !full.includes(q)) return false;
+        return true;
+      });
       if (!filtered.length) {
-        list.innerHTML = `<div class="item-card"><div class="item-info">لا توجد أصناف في هذا القسم.</div></div>`;
+        list.innerHTML = `<div class="empty">لا توجد وجبات مطابقة</div>`;
         return;
       }
+      filtered.forEach((it) => {
+        const qty = cart[it.key]?.qty || 0;
+        const row = document.createElement("div");
+        row.className = "menu-item";
 
-      for (const item of filtered) {
-        const qty = state.cart[item.id] || 0;
-        const suppFlag = isSupplement(item);
-        const card = document.createElement("article");
-        card.className = "item-card";
-
-        const qtyBox = document.createElement("div");
-        qtyBox.className = "qty-controls";
-        if (qty === 0) {
-          const addBtn = document.createElement("button");
-          addBtn.type = "button";
-          addBtn.className = "add-btn";
-          addBtn.textContent = "+";
-          addBtn.onclick = () => changeQty(item.id, 1);
-          qtyBox.appendChild(addBtn);
-        } else {
-          const minusBtn = document.createElement("button");
-          minusBtn.type = "button";
-          minusBtn.className = "qty-btn minus";
-          minusBtn.textContent = "−";
-          minusBtn.onclick = () => changeQty(item.id, -1);
-
-          const num = document.createElement("span");
-          num.className = "qty-num";
-          num.textContent = qty;
-
-          const plusBtn = document.createElement("button");
-          plusBtn.type = "button";
-          plusBtn.className = "qty-btn";
-          plusBtn.textContent = "+";
-          plusBtn.onclick = () => changeQty(item.id, 1);
-
-          qtyBox.append(minusBtn, num, plusBtn);
-        }
+        const thumb = document.createElement("div");
+        thumb.className = "thumb-box";
+        attachSmartImg(thumb, it.img, it.category, it.name);
 
         const info = document.createElement("div");
         info.className = "item-info";
         info.innerHTML = `
-          <p class="item-title">${escapeHtml(item.name)}</p>
-          <div class="item-cat">${escapeHtml(item.category || "")}${suppFlag ? `<span class="badge-supp">إضافة</span>` : ""}</div>
-          <div class="item-price">${formatDzd(item.price)}</div>
+          <div class="item-title">${it.name}</div>
+          <div class="item-cat">${it.category}</div>
+          <div class="item-price">${it.price} دج</div>
         `;
 
-        const thumb = document.createElement("div");
-        thumb.className = "item-thumb";
-        attachSmartImage(thumb, item);
+        const ctrl = document.createElement("div");
+        ctrl.className = "qty-ctrl";
+        ctrl.innerHTML = `
+          ${qty > 0 ? `<button class="btn-circle minus">−</button><span class="qty-val">${qty}</span>` : ""}
+          <button class="btn-circle plus">+</button>
+        `;
+        ctrl.querySelector(".plus").onclick = () => changeQty(it, 1);
+        const m = ctrl.querySelector(".minus");
+        if (m) m.onclick = () => changeQty(it, -1);
 
-        card.append(qtyBox, info, thumb);
-        list.appendChild(card);
-      }
+        row.append(thumb, info, ctrl);
+        list.appendChild(row);
+      });
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function changeQty(id, delta) {
-      const next = (state.cart[id] || 0) + delta;
-      if (next <= 0) {
-        delete state.cart[id];
-        delete state.suppLinks[id];
-      } else {
-        state.cart[id] = next;
-      }
-      updateCheckoutBar();
+    function changeQty(it, delta) {
+      const cur = cart[it.key]?.qty || 0;
+      const next = cur + delta;
+      if (next <= 0) delete cart[it.key];
+      else cart[it.key] = { item: it, qty: next };
       renderMenu();
+      updateBar();
     }
 
-    function renderSupplementSection() {
-      const section = document.getElementById("suppSection");
-      const chips = document.getElementById("suppChips");
-      const select = document.getElementById("suppTargetItem");
-
-      const supplements = state.items.filter(isSupplement);
-      if (!supplements.length) {
-        section.style.display = "none";
-        return;
-      }
-      section.style.display = "block";
-
-      const mainItemsInCart = state.items.filter((i) => !isSupplement(i) && (state.cart[i.id] || 0) > 0);
-      select.innerHTML = `<option value="">عامة على الطلب</option>`;
-      for (const m of mainItemsInCart) {
-        const opt = document.createElement("option");
-        opt.value = m.name;
-        opt.textContent = `${m.name} (×${state.cart[m.id]})`;
-        select.appendChild(opt);
-      }
-
-      chips.innerHTML = "";
-      for (const supp of supplements) {
-        const qty = state.cart[supp.id] || 0;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `supp-chip ${qty > 0 ? "active" : ""}`;
-        btn.textContent = `${supp.name} +${Number(supp.price || 0)} دج${qty > 0 ? ` (×${qty})` : ""}`;
-        btn.onclick = () => {
-          state.cart[supp.id] = qty + 1;
-          if (select.value) state.suppLinks[supp.id] = select.value;
-          updateCheckoutBar();
-          renderMenu();
-          renderSupplementSection();
-          renderOrderSummaryLines();
-        };
-        chips.appendChild(btn);
-      }
-    }
-
-    function renderOrderSummaryLines() {
-      const box = document.getElementById("orderItemsSummary");
-      const selected = state.items.filter((i) => (state.cart[i.id] || 0) > 0);
-      if (!selected.length) {
-        box.innerHTML = `<div style="color:var(--muted);">السلة فارغة</div>`;
-        return;
-      }
-      box.innerHTML = selected
-        .map((item) => {
-          const qty = state.cart[item.id];
-          const lineTotal = qty * Number(item.price || 0);
-          const linkNote =
-            isSupplement(item) && state.suppLinks[item.id]
-              ? ` <small style="color:var(--accent);">(${escapeHtml(state.suppLinks[item.id])})</small>`
-              : "";
-          return `
-            <div class="summary-line">
-              <span>${escapeHtml(item.name)} ×${qty}${linkNote}</span>
-              <strong>${formatDzd(lineTotal)}</strong>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function updateCheckoutBar() {
-      const { count, subtotal } = getCartTotals();
-      document.getElementById("subtotalText").textContent = formatDzd(subtotal);
-      document.getElementById("cartCountText").textContent = `${count} عنصر في السلة`;
-      document.getElementById("openCheckoutBtn").disabled = count === 0;
-      updateSummary();
-    }
-
-    function updateSummary() {
-      const { subtotal } = getCartTotals();
-      const { km, fee } = calcDelivery(state.userCoords);
-      state.roadKm = km;
-      state.deliveryFee = subtotal > 0 && state.userCoords ? fee : 0;
-
-      document.getElementById("sumFood").textContent = formatDzd(subtotal);
-      document.getElementById("sumDist").textContent = km !== null ? `${km} كم` : "—";
-      document.getElementById("sumDelivery").textContent = formatDzd(state.deliveryFee);
-      document.getElementById("sumTotal").textContent = formatDzd(subtotal + state.deliveryFee);
-      renderOrderSummaryLines();
-    }
-
-    async function reserveNextTicketSeq() {
-      const fallbackSeq = Math.floor(Date.now() % 100000);
-      try {
-        const shiftRes = await fetch(`${DB_URL}/counters/ticketShift.json`, { cache: "no-store" });
-        if (!shiftRes.ok) return fallbackSeq;
-        const shiftKeyRaw = await shiftRes.json();
-        const shiftKey = String(shiftKeyRaw || "").trim();
-        if (!shiftKey) return fallbackSeq;
-
-        const seqUrl = `${DB_URL}/counters/shifts/${encodeURIComponent(shiftKey)}/orderSeq.json`;
-        const curRes = await fetch(seqUrl, { cache: "no-store" });
-        if (!curRes.ok) return fallbackSeq;
-        const curVal = Number(await curRes.json());
-        const nextSeq = Number.isFinite(curVal) && curVal >= 1 ? Math.floor(curVal) + 1 : 1;
-
-        const putRes = await fetch(seqUrl, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(nextSeq)
+    function getCartTotals() {
+      let subtotal = 0, count = 0;
+      const list = [];
+      Object.values(cart).forEach(({ item, qty }) => {
+        subtotal += item.price * qty;
+        count += qty;
+        list.push({
+          name: item.category ? `${item.category} - ${item.name}` : item.name,
+          category: item.category,
+          itemName: item.name,
+          img: item.img,
+          price: item.price,
+          qty
         });
-        if (putRes.ok) return nextSeq;
-        return fallbackSeq;
-      } catch {
-        return fallbackSeq;
-      }
+      });
+      const fee = orderType === "delivery" ? deliveryFeeSetting : 0;
+      return { subtotal, fee, total: subtotal + fee, count, list };
     }
 
-    async function loadMenu() {
-      const statusEl = document.getElementById("connStatus");
-      try {
-        const res = await fetch(`${DB_URL}/menu.json`, { cache: "no-store" });
-        const rawText = await res.text();
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120)}`);
-        const data = JSON.parse(rawText);
-
-        const items = [];
-        if (Array.isArray(data)) {
-          data.forEach((v, idx) => {
-            if (v && v.name) items.push({ id: String(idx), ...v });
-          });
-        } else if (data && typeof data === "object") {
-          for (const [key, v] of Object.entries(data)) {
-            if (v && v.name) items.push({ id: key, ...v });
-          }
-        }
-
-        state.items = items;
-        const cats = new Set(items.map((i) => i.category).filter(Boolean));
-        state.categories = ["الكل", ...cats];
-        statusEl.textContent = `متصل (${items.length})`;
-        renderCategories();
-        renderMenu();
-      } catch (err) {
-        statusEl.textContent = "خطأ في الاتصال";
-        document.getElementById("menuList").innerHTML =
-          `<div class="item-card"><div class="item-info">تعذر تحميل القائمة من Firebase.<br><small style="color:var(--muted);">${escapeHtml(err.message)}</small></div></div>`;
-      }
+    function updateBar() {
+      const t = getCartTotals();
+      el("barTotal").textContent = `${t.subtotal} دج`;
+      el("barCount").textContent = `${t.count} وجبة في السلة`;
+      el("openCheckoutBtn").disabled = t.count === 0;
     }
 
-    const modal = document.getElementById("checkoutModal");
-    document.getElementById("openCheckoutBtn").onclick = () => {
-      renderSupplementSection();
-      updateSummary();
-      document.getElementById("checkoutMsg").textContent = "";
-      modal.classList.add("open");
-    };
-    document.getElementById("closeCheckoutBtn").onclick = () => modal.classList.remove("open");
-    modal.onclick = (e) => {
-      if (e.target === modal) modal.classList.remove("open");
-    };
+    function renderCheckoutSummary() {
+      const t = getCartTotals();
+      el("checkoutSummary").innerHTML = t.list.map((i) =>
+        `<div class="cart-list-row"><span>${i.name} ×${i.qty}</span><b>${i.price * i.qty} دج</b></div>`
+      ).join("") + (t.fee > 0 ? `<div class="cart-list-row"><span>التوصيل</span><b>${t.fee} دج</b></div>` : "");
+      el("checkoutTotal").textContent = `المجموع النهائي: ${t.total} دج`;
+    }
 
-    document.getElementById("gpsBtn").onclick = () => {
-      const info = document.getElementById("gpsInfo");
-      if (!navigator.geolocation) {
-        info.textContent = "GPS غير مدعوم";
-        return;
-      }
-      info.textContent = "جاري التحديد...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          state.userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          info.textContent = `${state.userCoords.lat.toFixed(4)}, ${state.userCoords.lng.toFixed(4)}`;
-          updateSummary();
-        },
-        () => {
-          info.textContent = "تعذر الحصول على الموقع";
-        },
-        { enableHighAccuracy: true, timeout: 10000 }
-      );
+    el("searchInput").oninput = (e) => {
+      searchText = e.target.value.trim();
+      renderMenu();
     };
 
-    document.getElementById("submitOrderBtn").onclick = async () => {
-      const msg = document.getElementById("checkoutMsg");
-      msg.className = "msg";
+    el("openCheckoutBtn").onclick = () => {
+      renderCheckoutSummary();
+      el("checkoutModal").classList.add("open");
+    };
+    el("closeModalBtn").onclick = () => el("checkoutModal").classList.remove("open");
+    el("pickLocBtn").onclick = () => requestLocalLocation().catch(() => {});
 
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      const note = document.getElementById("customerNote").value.trim();
-      const { count, subtotal } = getCartTotals();
+    document.querySelectorAll(".type-btn").forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll(".type-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        orderType = b.dataset.type;
+        el("addrField").style.display = orderType === "delivery" ? "block" : "none";
+        renderCheckoutSummary();
+      };
+    });
 
+    el("sendOrderBtn").onclick = async () => {
+      const name = el("cName").value.trim();
+      const phone = el("cPhone").value.trim();
+      const addr = el("cAddr").value.trim();
       if (!name) {
-        msg.classList.add("err");
-        msg.textContent = "يرجى إدخال الاسم.";
+        alert("يرجى إدخال الاسم");
         return;
       }
       if (!isValidDzPhone(phone)) {
-        msg.classList.add("err");
-        msg.textContent = "رقم الهاتف الجزائري غير صالح (10 أرقام تبدأ بـ 05/06/07).";
+        alert("رقم الهاتف الجزائري غير صالح (10 أرقام تبدأ بـ 05/06/07)");
         return;
       }
-      if (count === 0) {
-        msg.classList.add("err");
-        msg.textContent = "السلة فارغة.";
+      if (orderType === "delivery" && !addr) {
+        alert("يرجى إدخال عنوان التوصيل");
         return;
       }
+      const t = getCartTotals();
+      if (!t.list.length) return;
 
-      const btn = document.getElementById("submitOrderBtn");
+      const btn = el("sendOrderBtn");
       btn.disabled = true;
-      msg.textContent = "جاري حجز رقم التذكرة وإرسال الطلب...";
+      btn.textContent = "جاري الإرسال...";
 
       try {
-        const ticketSeq = await reserveNextTicketSeq();
-        const hasCoords = Boolean(state.userCoords && typeof state.userCoords.lat === "number");
-        const orderType = hasCoords ? "delivery" : "pickup";
-        const mapsUrl = hasCoords
-          ? `https://www.google.com/maps?q=${state.userCoords.lat},${state.userCoords.lng}`
-          : "";
+        let coords = localCoords;
+        if (orderType === "delivery" && !coords) {
+          coords = await requestLocalLocation();
+        } else if (!coords && navigator.geolocation) {
+          coords = await requestLocalLocation().catch(() => null);
+        }
 
-        const orderItems = state.items
-          .filter((i) => (state.cart[i.id] || 0) > 0)
-          .map((i) => {
-            const supp = isSupplement(i);
-            const forItem = supp ? (state.suppLinks[i.id] || "") : "";
-            return {
-              id: i.id,
-              name: supp && forItem ? `${i.name} (${forItem})` : i.name,
-              baseName: i.name,
-              price: Number(i.price || 0),
-              qty: state.cart[i.id],
-              isSupplement: supp,
-              forItem
-            };
-          });
+        const shiftKey = getShiftKey();
+        const seqRef = ref(db, `counters/shifts/${shiftKey}/orderSeq`);
+        const tx = await runTransaction(seqRef, (cur) => (Number(cur) || 0) + 1);
+        const seq = tx.snapshot.val();
 
-        const supplementsSummary = orderItems
-          .filter((i) => i.isSupplement)
-          .map((i) => `${i.baseName} ×${i.qty}${i.forItem ? ` (${i.forItem})` : ""}`);
-
-        const finalNote = supplementsSummary.length
-          ? `${note ? note + " | " : ""}إضافات: ${supplementsSummary.join("، ")}`
-          : note;
-
+        const mapsUrl = coords ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}` : "";
+        const orderRef = push(ref(db, "orders"));
+        const now = Date.now();
         const payload = {
           customerName: name,
           phone,
-          note: finalNote,
-          items: orderItems,
-          supplements: supplementsSummary,
-          subtotal,
-          deliveryFee: state.deliveryFee,
-          roadKm: state.roadKm,
-          total: subtotal + state.deliveryFee,
+          address: orderType === "delivery" ? addr : "",
+          items: t.list,
+          subtotal: t.subtotal,
+          deliveryFee: t.fee,
+          total: t.total,
           type: orderType,
-          lat: hasCoords ? state.userCoords.lat : 0,
-          lng: hasCoords ? state.userCoords.lng : 0,
+          lat: coords ? coords.lat : 0,
+          lng: coords ? coords.lng : 0,
           mapsUrl,
-          coords: state.userCoords,
-          ticketSeq,
           status: "new",
-          source: "web",
-          createdAt: Date.now()
+          createdAt: now,
+          ticketShift: shiftKey,
+          ticketSeq: seq,
+          ticketNo: String(seq),
+          source: "web"
         };
 
-        const res = await fetch(`${DB_URL}/orders.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const rawText = await res.text();
-        if (!res.ok) throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120)}`);
+        await set(orderRef, payload);
+        try {
+          localStorage.setItem(`yallago_order_${orderRef.key}`, JSON.stringify({ phone, coords, at: now }));
+        } catch (e) {}
 
-        msg.classList.add("ok");
-        msg.textContent = `تم إرسال طلبك بنجاح! رقم التذكرة: ${ticketSeq}`;
-        state.cart = {};
-        state.suppLinks = {};
-        updateCheckoutBar();
-        renderMenu();
-        setTimeout(() => modal.classList.remove("open"), 1400);
+        cart = {};
+        updateBar();
+        el("checkoutModal").classList.remove("open");
+        const url = new URL(window.location.href);
+        url.searchParams.set("o", orderRef.key);
+        window.history.replaceState({}, "", url);
+        startTracking(orderRef.key);
       } catch (err) {
-        msg.classList.add("err");
-        msg.textContent = `فشل إرسال الطلب: ${err.message}`;
+        alert(err.message || "تعذر إرسال الطلب، تحقق من الاتصال أو صلاحيات قاعدة البيانات");
       } finally {
         btn.disabled = false;
+        btn.textContent = "إرسال الطلب الآن";
       }
     };
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    const statusInfo = {
+      new: { text: "جديدة - بانتظار قبول المطعم", color: "#EF6C00" },
+      accepted: { text: "قيد التحضير", color: "#1565C0" },
+      confirmed: { text: "قيد التحضير", color: "#1565C0" },
+      preparing: { text: "قيد التحضير", color: "#1565C0" },
+      ready: { text: "طلبيتك جاهزة! 🎉", color: "#2E7D32" },
+      assigned: { text: "تم إسنادها لموصل", color: "#6A1B9A" },
+      ontheway: { text: "في الطريق إليك 🛵", color: "#6A1B9A" },
+      out_for_delivery: { text: "في الطريق إليك 🛵", color: "#6A1B9A" },
+      delivered: { text: "تم التسليم ✅", color: "#37474F" },
+      rejected: { text: "مرفوضة", color: "#C62828" }
+    };
+
+    function startTracking(orderId) {
+      el("menuSection").style.display = "none";
+      el("cartBar").style.display = "none";
+      el("trackSection").style.display = "block";
+
+      onValue(ref(db, `orders/${orderId}`), (snap) => {
+        if (!snap.exists()) {
+          el("tNum").textContent = "?";
+          el("tStatus").textContent = "الطلب غير موجود";
+          return;
+        }
+        const o = snap.val();
+        const st = String(o.status || "new").toLowerCase();
+        const info = statusInfo[st] || { text: st, color: "#757575" };
+
+        el("tNum").textContent = o.ticketNo || o.ticketSeq || "-";
+        el("tStatus").textContent = info.text;
+        el("tStatus").style.background = info.color;
+
+        if (lastStatus && lastStatus !== st && (st === "ready" || st === "out_for_delivery" || st === "ontheway")) {
+          playBeep();
+        }
+        lastStatus = st;
+
+        const tp = o.type === "delivery" ? "🛵 توصيل" : (o.type === "dinein" ? "🍽️ على الطاولة" : "🛍️ سفري");
+        el("tMeta").textContent = `${o.customerName || ""} • ${tp}`;
+
+        const items = Array.isArray(o.items) ? o.items : Object.values(o.items || {});
+        const box = el("tItems");
+        box.innerHTML = "";
+        items.forEach((i) => {
+          const row = document.createElement("div");
+          row.className = "cart-list-row";
+
+          const left = document.createElement("div");
+          left.className = "track-item-left";
+
+          const candidates = buildImgCandidates(i.img || i.itemName);
+          if (candidates.length) {
+            const img = document.createElement("img");
+            img.className = "track-thumb";
+            img.alt = i.name || i.itemName || "وجبة";
+            let idx = 0;
+            img.onerror = () => {
+              idx += 1;
+              if (idx < candidates.length) img.src = candidates[idx];
+              else img.remove();
+            };
+            img.src = candidates[0];
+            left.appendChild(img);
+          }
+
+          const title = document.createElement("span");
+          title.textContent = `${i.name || i.itemName} ×${i.qty || 1}`;
+          left.appendChild(title);
+
+          const price = document.createElement("b");
+          price.textContent = `${(i.price || 0) * (i.qty || 1)} دج`;
+
+          row.append(left, price);
+          box.appendChild(row);
+        });
+
+        el("tTotal").textContent = `المجموع: ${o.total || 0} دج`;
+      });
     }
 
-    loadMenu();
+    el("soundBtn").onclick = () => {
+      soundEnabled = true;
+      playBeep();
+      el("soundBtn").textContent = "🔊 التنبيه الصوتي مُفعّل";
+    };
+
+    el("newOrderBtn").onclick = () => {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("o");
+      window.location.href = url.toString();
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const oid = params.get("o");
+    if (oid) startTracking(oid);
   </script>
 </body>
 </html>

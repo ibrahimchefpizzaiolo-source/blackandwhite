@@ -384,6 +384,11 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const RAW_BASE = "https://raw.githubusercontent.com/ibrahimchefpizzaiolo-source/blackandwhite/refs/heads/main";
+    const SHOP_COORDS = { lat: 35.095047, lng: -1.862395 };
+    const BASE_DELIVERY_FEE = 100;
+    const EXTRA_KM_FEE = 50;
+    const FREE_KM_LIMIT = 2;
+
     const app = initializeApp({
       databaseURL: "https://yallagopr-default-rtdb.europe-west1.firebasedatabase.app"
     });
@@ -408,6 +413,30 @@
       if (/0123456789|1234567890|9876543210/.test(digits)) return false;
       if (/(\d)\1{6,}/.test(digits)) return false;
       return true;
+    }
+
+    function haversineKm(a, b) {
+      const R = 6371;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(b.lat - a.lat);
+      const dLng = toRad(b.lng - a.lng);
+      const h =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function calcDeliveryFee(coords) {
+      if (orderType !== "delivery") return { roadKm: null, fee: 0 };
+      const minFee = Math.max(BASE_DELIVERY_FEE, Number(deliveryFeeSetting || 0));
+      if (!coords) return { roadKm: null, fee: minFee };
+
+      const roadKm = Number((haversineKm(SHOP_COORDS, coords) * 1.5).toFixed(1));
+      let fee = minFee;
+      if (roadKm > FREE_KM_LIMIT) {
+        fee += Math.ceil(roadKm - FREE_KM_LIMIT) * EXTRA_KM_FEE;
+      }
+      return { roadKm, fee };
     }
 
     function buildImgCandidates(imgField) {
@@ -469,7 +498,12 @@
             try {
               localStorage.setItem("yallago_last_coords", JSON.stringify(localCoords));
             } catch (e) {}
-            el("locStatus").textContent = `${localCoords.lat}, ${localCoords.lng}`;
+            const info = calcDeliveryFee(localCoords);
+            el("locStatus").textContent =
+              info.roadKm !== null
+                ? `${localCoords.lat}, ${localCoords.lng} (${info.roadKm} كم - ${info.fee} دج)`
+                : `${localCoords.lat}, ${localCoords.lng}`;
+            renderCheckoutSummary();
             resolve(localCoords);
           },
           () => {
@@ -488,7 +522,8 @@
         localCoords = null;
         el("locStatus").textContent = "غير مطلوب";
       } else if (!localCoords) {
-        el("locStatus").textContent = "لم يُحدَّد بعد";
+        const info = calcDeliveryFee(null);
+        el("locStatus").textContent = `لم يُحدَّد بعد (ابتداءً من ${info.fee} دج)`;
       }
     }
 
@@ -532,6 +567,10 @@
         if (s.theme.btn) document.documentElement.style.setProperty("--primary", s.theme.btn);
         if (s.theme.btnText) document.documentElement.style.setProperty("--primary-text", s.theme.btnText);
         if (s.theme.text) document.documentElement.style.setProperty("--text", s.theme.text);
+      }
+      if (el("checkoutModal").classList.contains("open")) {
+        syncOrderTypeUI();
+        renderCheckoutSummary();
       }
     });
 
@@ -644,8 +683,8 @@
           qty
         });
       });
-      const fee = orderType === "delivery" ? deliveryFeeSetting : 0;
-      return { subtotal, fee, total: subtotal + fee, count, list };
+      const delivery = calcDeliveryFee(localCoords);
+      return { subtotal, roadKm: delivery.roadKm, fee: delivery.fee, total: subtotal + delivery.fee, count, list };
     }
 
     function updateBar() {
@@ -657,9 +696,10 @@
 
     function renderCheckoutSummary() {
       const t = getCartTotals();
+      const distLabel = t.roadKm !== null ? ` (${t.roadKm} كم)` : "";
       el("checkoutSummary").innerHTML = t.list.map((i) =>
         `<div class="cart-list-row"><span>${i.name} ×${i.qty}</span><b>${i.price * i.qty} دج</b></div>`
-      ).join("") + (t.fee > 0 ? `<div class="cart-list-row"><span>التوصيل</span><b>${t.fee} دج</b></div>` : "");
+      ).join("") + (orderType === "delivery" ? `<div class="cart-list-row"><span>التوصيل${distLabel}</span><b>${t.fee} دج</b></div>` : "");
       el("checkoutTotal").textContent = `المجموع النهائي: ${t.total} دج`;
     }
 
@@ -713,6 +753,7 @@
           coords = localCoords || await requestLocalLocation();
         }
 
+        const delivery = calcDeliveryFee(coords);
         const shiftKey = getShiftKey();
         const seqRef = ref(db, `counters/shifts/${shiftKey}/orderSeq`);
         const tx = await runTransaction(seqRef, (cur) => (Number(cur) || 0) + 1);
@@ -726,8 +767,9 @@
           phone,
           items: t.list,
           subtotal: t.subtotal,
-          deliveryFee: t.fee,
-          total: t.total,
+          roadKm: delivery.roadKm,
+          deliveryFee: delivery.fee,
+          total: t.subtotal + delivery.fee,
           type: orderType,
           lat: coords ? coords.lat : 0,
           lng: coords ? coords.lng : 0,
@@ -836,6 +878,14 @@
           row.append(left, price);
           box.appendChild(row);
         });
+
+        if (o.type === "delivery" && Number(o.deliveryFee || 0) > 0) {
+          const feeRow = document.createElement("div");
+          feeRow.className = "cart-list-row";
+          const distText = o.roadKm ? ` (${o.roadKm} كم)` : "";
+          feeRow.innerHTML = `<span>التوصيل${distText}</span><b>${o.deliveryFee} دج</b>`;
+          box.appendChild(feeRow);
+        }
 
         el("tTotal").textContent = `المجموع: ${o.total || 0} دج`;
       });

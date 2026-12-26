@@ -253,6 +253,26 @@
       border-bottom: 1px dashed rgba(0,0,0,0.12);
     }
     .cart-list-row:last-child { border-bottom: none; }
+    .supp-choice {
+      width: 100%;
+      text-align: right;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--accent);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .supp-choice:hover, .supp-choice.primary {
+      background: var(--primary);
+      color: var(--primary-text);
+    }
     .track-item-left { display: flex; align-items: center; gap: 8px; }
     .track-thumb {
       width: 40px;
@@ -344,6 +364,16 @@
     </div>
   </div>
 
+  <!-- Supplement Target Picker Modal -->
+  <div class="modal-bg" id="suppModal">
+    <div class="modal">
+      <h2 id="suppModalTitle">أين تريد إضافة السوبليمون؟</h2>
+      <div id="suppChoices"></div>
+      <button class="btn-outline" id="closeSuppModalBtn" style="width:100%;">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
   <div class="modal-bg" id="checkoutModal">
     <div class="modal">
       <h2>تأكيد الطلب</h2>
@@ -397,7 +427,9 @@
     let menuItems = [];
     let selectedCat = "";
     let searchText = "";
+    // cartEntryKey -> { item, qty, supplements: [ { name, price, qty } ] }
     let cart = {};
+    let pendingSuppItem = null;
     let orderType = "takeaway";
     let deliveryFeeSetting = 0;
     let soundEnabled = false;
@@ -405,6 +437,11 @@
     let localCoords = null;
 
     const el = (id) => document.getElementById(id);
+
+    function isSupplementCategory(cat) {
+      const c = String(cat || "").trim().toLowerCase();
+      return c === "supplément" || c === "supplement" || c === "supplements" || c === "إضافات";
+    }
 
     function isValidDzPhone(raw) {
       const digits = String(raw || "").replace(/\D/g, "");
@@ -613,6 +650,23 @@
       });
     }
 
+    function getItemQtyInCart(itemKey) {
+      return Object.values(cart)
+        .filter((e) => e.item.key === itemKey)
+        .reduce((sum, e) => sum + e.qty, 0);
+    }
+
+    function getEntryUnitPrice(entry) {
+      const suppSum = (entry.supplements || []).reduce((s, sp) => s + sp.price * sp.qty, 0);
+      return entry.item.price + suppSum;
+    }
+
+    function getEntryDisplayName(entry) {
+      const base = entry.item.category ? `${entry.item.category} - ${entry.item.name}` : entry.item.name;
+      const supps = (entry.supplements || []).map((sp) => sp.qty > 1 ? `${sp.name} ×${sp.qty}` : sp.name);
+      return supps.length ? `${base} + ${supps.join(" + ")}` : base;
+    }
+
     function renderMenu() {
       const list = el("menuList");
       list.innerHTML = "";
@@ -628,7 +682,8 @@
         return;
       }
       filtered.forEach((it) => {
-        const qty = cart[it.key]?.qty || 0;
+        const isSupp = isSupplementCategory(it.category);
+        const qty = getItemQtyInCart(it.key);
         const row = document.createElement("div");
         row.className = "menu-item";
 
@@ -646,24 +701,89 @@
 
         const ctrl = document.createElement("div");
         ctrl.className = "qty-ctrl";
-        ctrl.innerHTML = `
-          ${qty > 0 ? `<button class="btn-circle minus">−</button><span class="qty-val">${qty}</span>` : ""}
-          <button class="btn-circle plus">+</button>
-        `;
-        ctrl.querySelector(".plus").onclick = () => changeQty(it, 1);
-        const m = ctrl.querySelector(".minus");
-        if (m) m.onclick = () => changeQty(it, -1);
+        if (isSupp) {
+          ctrl.innerHTML = `<button class="btn-circle plus">+</button>`;
+          ctrl.querySelector(".plus").onclick = () => openSupplementPicker(it);
+        } else {
+          ctrl.innerHTML = `
+            ${qty > 0 ? `<button class="btn-circle minus">−</button><span class="qty-val">${qty}</span>` : ""}
+            <button class="btn-circle plus">+</button>
+          `;
+          ctrl.querySelector(".plus").onclick = () => changeBaseQty(it, 1);
+          const m = ctrl.querySelector(".minus");
+          if (m) m.onclick = () => changeBaseQty(it, -1);
+        }
 
         row.append(thumb, info, ctrl);
         list.appendChild(row);
       });
     }
 
-    function changeQty(it, delta) {
-      const cur = cart[it.key]?.qty || 0;
-      const next = cur + delta;
-      if (next <= 0) delete cart[it.key];
-      else cart[it.key] = { item: it, qty: next };
+    function openSupplementPicker(suppItem) {
+      pendingSuppItem = suppItem;
+      el("suppModalTitle").textContent = `أين تريد إضافة ${suppItem.name} (+${suppItem.price} دج)؟`;
+      const box = el("suppChoices");
+      box.innerHTML = "";
+
+      const entries = Object.entries(cart).filter(([, e]) => !isSupplementCategory(e.item.category));
+      if (!entries.length) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "supp-choice primary";
+        btn.innerHTML = `<span>إضافة كعنصر مستقل (${suppItem.name})</span><b>+${suppItem.price} دج</b>`;
+        btn.onclick = () => attachSupplementToEntry(null, suppItem);
+        box.appendChild(btn);
+      } else {
+        entries.forEach(([entryKey, entry]) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "supp-choice";
+          const label = entry.item.name + (entry.qty > 1 ? ` ×${entry.qty}` : "");
+          btn.innerHTML = `<span>${label}</span><b>${entry.item.name} + ${suppItem.name}</b>`;
+          btn.onclick = () => attachSupplementToEntry(entryKey, suppItem);
+          box.appendChild(btn);
+        });
+      }
+
+      el("suppModal").classList.add("open");
+    }
+
+    function attachSupplementToEntry(entryKey, suppItem) {
+      if (entryKey && cart[entryKey]) {
+        const entry = cart[entryKey];
+        const existing = entry.supplements.find((s) => s.name === suppItem.name);
+        if (existing) existing.qty += 1;
+        else entry.supplements.push({ name: suppItem.name, price: suppItem.price, qty: 1 });
+      } else {
+        const key = `${suppItem.key}__standalone`;
+        if (!cart[key]) {
+          cart[key] = { item: suppItem, qty: 1, supplements: [] };
+        } else {
+          cart[key].qty += 1;
+        }
+      }
+      pendingSuppItem = null;
+      el("suppModal").classList.remove("open");
+      renderMenu();
+      updateBar();
+    }
+
+    el("closeSuppModalBtn").onclick = () => {
+      pendingSuppItem = null;
+      el("suppModal").classList.remove("open");
+    };
+
+    function changeBaseQty(it, delta) {
+      const keys = Object.keys(cart).filter((k) => cart[k].item.key === it.key);
+      if (delta > 0) {
+        const baseKey = it.key;
+        if (!cart[baseKey]) cart[baseKey] = { item: it, qty: 0, supplements: [] };
+        cart[baseKey].qty += 1;
+      } else if (keys.length) {
+        const lastKey = keys[keys.length - 1];
+        cart[lastKey].qty -= 1;
+        if (cart[lastKey].qty <= 0) delete cart[lastKey];
+      }
       renderMenu();
       updateBar();
     }
@@ -671,16 +791,19 @@
     function getCartTotals() {
       let subtotal = 0, count = 0;
       const list = [];
-      Object.values(cart).forEach(({ item, qty }) => {
-        subtotal += item.price * qty;
-        count += qty;
+      Object.values(cart).forEach((entry) => {
+        const unitPrice = getEntryUnitPrice(entry);
+        const displayName = getEntryDisplayName(entry);
+        subtotal += unitPrice * entry.qty;
+        count += entry.qty;
         list.push({
-          name: item.category ? `${item.category} - ${item.name}` : item.name,
-          category: item.category,
-          itemName: item.name,
-          img: item.img,
-          price: item.price,
-          qty
+          name: displayName,
+          category: entry.item.category,
+          itemName: entry.item.name,
+          supplements: entry.supplements || [],
+          img: entry.item.img,
+          price: unitPrice,
+          qty: entry.qty
         });
       });
       const delivery = calcDeliveryFee(localCoords);

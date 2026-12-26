@@ -90,16 +90,36 @@
       padding: 12px;
       margin-bottom: 10px;
       display: flex;
+      flex-direction: row;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
-    .item-info { flex: 1; }
+    .item-thumb,
+    .item-thumb-fallback {
+      width: 74px;
+      height: 74px;
+      border-radius: 16px;
+      border: 1.5px solid var(--accent);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+    .item-thumb {
+      object-fit: cover;
+      display: block;
+    }
+    .item-thumb-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .item-info { flex: 1; min-width: 0; }
     .item-title { font-size: 16px; font-weight: 800; margin-bottom: 2px; }
     .item-cat { font-size: 12px; opacity: 0.7; margin-bottom: 6px; }
     .item-price { font-size: 16px; font-weight: 800; color: var(--primary); }
-    .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .btn-circle {
       width: 38px;
       height: 38px;
@@ -331,6 +351,8 @@
     });
     const db = getDatabase(app);
 
+    const SITE_BASE = "https://ibrahimchefpizzaiolo-source.github.io/blackandwhite";
+
     // إعدادات التوصيل (نفس منطق التطبيق)
     const DELIVERY_CONFIG = {
       shopLat: 35.095047,
@@ -351,6 +373,83 @@
     let gpsData = null; // { lat, lng, accuracy, url, directKm, roadKm, fee }
 
     const el = (id) => document.getElementById(id);
+
+    function escapeAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function slugifyImg(text) {
+      return String(text || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function getCategoryEmoji(cat) {
+      const c = String(cat || "").toLowerCase();
+      if (c.includes("pizza")) return "🍕";
+      if (c.includes("burger")) return "🍔";
+      if (c.includes("grill") || c.includes("brochette")) return "🍢";
+      if (c.includes("chawarma") || c.includes("shawarma") || c.includes("tacos")) return "🌯";
+      if (c.includes("plat")) return "🍽️";
+      return "🍴";
+    }
+
+    function buildImgCandidates(it) {
+      const candidates = [];
+      const raw = String(it.img || "").trim();
+
+      if (raw) {
+        if (raw.startsWith("http://") || raw.startsWith("https://") || raw.startsWith("data:image/")) {
+          candidates.push(raw);
+        } else if (/\.(jpg|jpeg|png|webp|gif)$/i.test(raw)) {
+          candidates.push(`${SITE_BASE}/${raw.replace(/^\/+/, "")}`);
+          candidates.push(`${SITE_BASE}/images/${raw.replace(/^\/+/, "")}`);
+        } else {
+          const clean = raw.replace(/^\/+/, "");
+          ["jpg", "png", "webp", "jpeg"].forEach((ext) => {
+            candidates.push(`${SITE_BASE}/images/${clean}.${ext}`);
+          });
+        }
+      }
+
+      const nameSlug = slugifyImg(it.name);
+      const catSlug = slugifyImg(it.category);
+      if (nameSlug) {
+        ["jpg", "png", "webp"].forEach((ext) => candidates.push(`${SITE_BASE}/images/${nameSlug}.${ext}`));
+      }
+      if (catSlug) {
+        ["jpg", "png", "webp"].forEach((ext) => candidates.push(`${SITE_BASE}/images/${catSlug}.${ext}`));
+      }
+      return [...new Set(candidates)];
+    }
+
+    function renderThumbHtml(it) {
+      const list = buildImgCandidates(it);
+      const emoji = getCategoryEmoji(it.category);
+      if (!list.length) return `<div class="item-thumb-fallback">${emoji}</div>`;
+      const encoded = encodeURIComponent(JSON.stringify(list));
+      return `
+        <img
+          class="item-thumb"
+          src="${escapeAttr(list[0])}"
+          alt="${escapeAttr(it.name)}"
+          loading="lazy"
+          data-fallbacks="${encoded}"
+          onerror="
+            const arr = JSON.parse(decodeURIComponent(this.dataset.fallbacks || '[]'));
+            const idx = Number(this.dataset.idx || 0) + 1;
+            if (idx < arr.length) { this.dataset.idx = idx; this.src = arr[idx]; }
+            else { this.outerHTML='<div class=\\'item-thumb-fallback\\'>${emoji}</div>'; }
+          "
+        />
+      `;
+    }
 
     function normalizeMapsUrl(lat, lng) {
       return `https://www.google.com/maps?q=${lat},${lng}`;
@@ -522,6 +621,7 @@
         const row = document.createElement("div");
         row.className = "menu-item";
         row.innerHTML = `
+          ${renderThumbHtml(it)}
           <div class="item-info">
             <div class="item-title">${it.name}</div>
             <div class="item-cat">${it.category}</div>

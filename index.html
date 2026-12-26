@@ -219,7 +219,7 @@
     }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-    .field input, .field textarea {
+    .field input {
       width: 100%;
       padding: 11px 12px;
       border-radius: 14px;
@@ -348,7 +348,7 @@
     <div class="modal">
       <h2>تأكيد الطلب</h2>
       <div class="type-row">
-        <div class="type-btn active" data-type="takeaway">🛍️ سفري</div>
+        <div class="type-btn active" data-type="takeaway">🛍️ آخذها معي</div>
         <div class="type-btn" data-type="dinein">🍽️ على الطاولة</div>
         <div class="type-btn" data-type="delivery">🛵 توصيل</div>
       </div>
@@ -361,12 +361,8 @@
         <label>رقم الهاتف الجزائري *</label>
         <input id="cPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="05 / 06 / 07..." />
       </div>
-      <div class="field" id="addrField" style="display:none;">
-        <label>عنوان التوصيل *</label>
-        <textarea id="cAddr" rows="2" placeholder="الحي، الشارع، رقم العمارة..."></textarea>
-      </div>
 
-      <div class="loc-row">
+      <div class="loc-row" id="locBox" style="display:none;">
         <button type="button" class="btn-outline" id="pickLocBtn" style="margin-top:0;">📍 تأكيد الموقع المحلي</button>
         <span class="loc-status" id="locStatus">لم يُحدَّد بعد</span>
       </div>
@@ -478,11 +474,22 @@
           },
           () => {
             el("locStatus").textContent = "تعذر الحصول على الموقع";
-            reject(new Error("تعذر تأكيد الموقع المحلي"));
+            reject(new Error("تعذر تأكيد الموقع المحلي للتوصيل"));
           },
           { enableHighAccuracy: true, timeout: 10000 }
         );
       });
+    }
+
+    function syncOrderTypeUI() {
+      const isDelivery = orderType === "delivery";
+      el("locBox").style.display = isDelivery ? "flex" : "none";
+      if (!isDelivery) {
+        localCoords = null;
+        el("locStatus").textContent = "غير مطلوب";
+      } else if (!localCoords) {
+        el("locStatus").textContent = "لم يُحدَّد بعد";
+      }
     }
 
     function getShiftKey() {
@@ -662,18 +669,22 @@
     };
 
     el("openCheckoutBtn").onclick = () => {
+      syncOrderTypeUI();
       renderCheckoutSummary();
       el("checkoutModal").classList.add("open");
     };
     el("closeModalBtn").onclick = () => el("checkoutModal").classList.remove("open");
-    el("pickLocBtn").onclick = () => requestLocalLocation().catch(() => {});
+    el("pickLocBtn").onclick = () => {
+      if (orderType !== "delivery") return;
+      requestLocalLocation().catch(() => {});
+    };
 
     document.querySelectorAll(".type-btn").forEach((b) => {
       b.onclick = () => {
         document.querySelectorAll(".type-btn").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
         orderType = b.dataset.type;
-        el("addrField").style.display = orderType === "delivery" ? "block" : "none";
+        syncOrderTypeUI();
         renderCheckoutSummary();
       };
     });
@@ -681,17 +692,12 @@
     el("sendOrderBtn").onclick = async () => {
       const name = el("cName").value.trim();
       const phone = el("cPhone").value.trim();
-      const addr = el("cAddr").value.trim();
       if (!name) {
         alert("يرجى إدخال الاسم");
         return;
       }
       if (!isValidDzPhone(phone)) {
         alert("رقم الهاتف الجزائري غير صالح (10 أرقام تبدأ بـ 05/06/07)");
-        return;
-      }
-      if (orderType === "delivery" && !addr) {
-        alert("يرجى إدخال عنوان التوصيل");
         return;
       }
       const t = getCartTotals();
@@ -702,11 +708,9 @@
       btn.textContent = "جاري الإرسال...";
 
       try {
-        let coords = localCoords;
-        if (orderType === "delivery" && !coords) {
-          coords = await requestLocalLocation();
-        } else if (!coords && navigator.geolocation) {
-          coords = await requestLocalLocation().catch(() => null);
+        let coords = null;
+        if (orderType === "delivery") {
+          coords = localCoords || await requestLocalLocation();
         }
 
         const shiftKey = getShiftKey();
@@ -720,7 +724,6 @@
         const payload = {
           customerName: name,
           phone,
-          address: orderType === "delivery" ? addr : "",
           items: t.list,
           subtotal: t.subtotal,
           deliveryFee: t.fee,
@@ -743,6 +746,7 @@
         } catch (e) {}
 
         cart = {};
+        localCoords = null;
         updateBar();
         el("checkoutModal").classList.remove("open");
         const url = new URL(window.location.href);
@@ -794,7 +798,7 @@
         }
         lastStatus = st;
 
-        const tp = o.type === "delivery" ? "🛵 توصيل" : (o.type === "dinein" ? "🍽️ على الطاولة" : "🛍️ سفري");
+        const tp = o.type === "delivery" ? "🛵 توصيل" : (o.type === "dinein" ? "🍽️ على الطاولة" : "🛍️ آخذها معي");
         el("tMeta").textContent = `${o.customerName || ""} • ${tp}`;
 
         const items = Array.isArray(o.items) ? o.items : Object.values(o.items || {});

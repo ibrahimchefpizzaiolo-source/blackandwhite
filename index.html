@@ -316,7 +316,7 @@
       </div>
       <div class="field">
         <label>رقم الهاتف *</label>
-        <input id="cPhone" type="tel" placeholder="05 / 06 / 07..." />
+        <input id="cPhone" type="tel" inputmode="tel" maxlength="15" placeholder="05 / 06 / 07..." />
       </div>
 
       <div class="field" id="addrField" style="display:none;">
@@ -373,6 +373,24 @@
     let gpsData = null; // { lat, lng, accuracy, url, directKm, roadKm, fee }
 
     const el = (id) => document.getElementById(id);
+
+    function normalizeDzPhone(phone) {
+      let clean = String(phone || "").replace(/[\s\-().]/g, "");
+      if (clean.startsWith("+213")) clean = "0" + clean.slice(4);
+      else if (clean.startsWith("00213")) clean = "0" + clean.slice(5);
+      return clean;
+    }
+
+    function isValidDzPhone(phone) {
+      const clean = normalizeDzPhone(phone);
+      if (!/^(05|06|07)\d{8}$/.test(clean)) return false;
+      // رفض الأرقام المتكررة بالكامل أو السلاسل البسيطة
+      if (/^(\d)\1{9}$/.test(clean)) return false;
+      const body = clean.slice(2);
+      if (/^(\d)\1{7}$/.test(body)) return false;
+      if (body === "12345678" || body === "87654321" || body === "01234567") return false;
+      return true;
+    }
 
     function escapeAttr(str) {
       return String(str || "")
@@ -752,11 +770,17 @@
 
     el("sendOrderBtn").onclick = async () => {
       const name = el("cName").value.trim();
-      const phone = el("cPhone").value.trim();
+      const rawPhone = el("cPhone").value.trim();
+      const cleanPhone = normalizeDzPhone(rawPhone);
       const note = el("cAddrNote").value.trim();
 
-      if (!name || !phone) {
+      if (!name || !rawPhone) {
         alert("يرجى إدخال الاسم ورقم الهاتف");
+        return;
+      }
+      if (!isValidDzPhone(rawPhone)) {
+        alert("يرجى إدخال رقم هاتف جزائري صحيح (يبدأ بـ 05 أو 06 أو 07 ومكوّن من 10 أرقام، بدون أرقام وهمية أو متكررة)");
+        el("cPhone").focus();
         return;
       }
 
@@ -792,7 +816,7 @@
         const now = Date.now();
         await set(orderRef, {
           customerName: name,
-          phone,
+          phone: cleanPhone,
           address: orderType === "delivery"
             ? (note ? `${activeGps.url} | ${note}` : activeGps.url)
             : "",

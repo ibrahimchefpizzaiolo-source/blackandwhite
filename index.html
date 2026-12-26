@@ -51,10 +51,7 @@
       gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-    }
+    .brand { display: flex; flex-direction: column; }
 
     .brand h1 {
       margin: 0;
@@ -64,10 +61,7 @@
       line-height: 1.1;
     }
 
-    .brand span {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .brand span { font-size: 0.78rem; color: var(--muted); }
 
     .status-pill {
       font-size: 0.75rem;
@@ -158,36 +152,12 @@
       font-size: 1.1rem;
     }
 
-    .qty-num {
-      font-weight: 800;
-      min-width: 18px;
-      text-align: center;
-    }
+    .qty-num { font-weight: 800; min-width: 18px; text-align: center; }
 
-    .item-info {
-      flex: 1;
-      text-align: right;
-      min-width: 0;
-    }
-
-    .item-title {
-      font-weight: 800;
-      font-size: 1rem;
-      margin: 0;
-    }
-
-    .item-cat {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .item-price {
-      font-weight: 800;
-      color: var(--accent);
-      margin-top: 4px;
-      font-size: 0.95rem;
-    }
+    .item-info { flex: 1; text-align: right; min-width: 0; }
+    .item-title { font-weight: 800; font-size: 1rem; margin: 0; }
+    .item-cat { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .item-price { font-weight: 800; color: var(--accent); margin-top: 4px; font-size: 0.95rem; }
 
     .item-thumb {
       width: 72px;
@@ -201,17 +171,8 @@
       flex-shrink: 0;
     }
 
-    .item-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .item-fallback {
-      font-size: 1.75rem;
-      line-height: 1;
-    }
+    .item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-fallback { font-size: 1.75rem; line-height: 1; }
 
     .checkout-bar {
       position: fixed;
@@ -246,26 +207,11 @@
       cursor: pointer;
     }
 
-    .checkout-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .checkout-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .totals { text-align: left; }
+    .totals strong { display: block; font-size: 1.05rem; }
+    .totals span { font-size: 0.8rem; color: var(--muted); }
 
-    .totals {
-      text-align: left;
-    }
-
-    .totals strong {
-      display: block;
-      font-size: 1.05rem;
-    }
-
-    .totals span {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -288,23 +234,9 @@
       box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.22);
     }
 
-    .modal h2 {
-      margin: 0 0 12px;
-      font-size: 1.15rem;
-      color: var(--accent);
-    }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-
+    .modal h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--accent); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
     .field input, .field textarea {
       width: 100%;
       border: 1px solid var(--border);
@@ -316,12 +248,7 @@
       color: var(--ink);
     }
 
-    .gps-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
+    .gps-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     .secondary-btn {
       border: 1px solid var(--border);
@@ -343,27 +270,11 @@
       font-size: 0.9rem;
     }
 
-    .summary-line {
-      display: flex;
-      justify-content: space-between;
-      margin: 4px 0;
-    }
-
-    .msg {
-      margin-top: 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      min-height: 20px;
-    }
+    .summary-line { display: flex; justify-content: space-between; margin: 4px 0; }
+    .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; min-height: 20px; }
     .msg.ok { color: var(--ok); }
     .msg.err { color: var(--err); }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
     .modal-actions .checkout-btn { flex: 1; }
   </style>
 </head>
@@ -409,7 +320,7 @@
         <label>الموقع الجغرافي للتوصيل</label>
         <div class="gps-row">
           <button type="button" class="secondary-btn" id="gpsBtn">تحديد موقعي GPS</button>
-          <span id="gpsInfo" style="font-size:0.82rem;color:var(--muted);">لم يُحدَّد بعد</span>
+          <span id="gpsInfo" style="font-size:0.82rem;color:var(--muted);">لم يُحدَّد بعد (استلام من المحل)</span>
         </div>
       </div>
 
@@ -444,7 +355,7 @@
       items: [],
       categories: ["الكل"],
       activeCategory: "الكل",
-      cart: {}, // { [itemId]: qty }
+      cart: {},
       userCoords: null,
       deliveryFee: 0,
       roadKm: null
@@ -464,11 +375,8 @@
       const exts = ["png", "jpg", "jpeg", "webp"];
       const urls = [];
 
-      // 1. الجذر مباشرة (مطابق لمكان img_1.png الحالي)
       for (const ext of exts) urls.push(`./${clean}.${ext}`);
-      // 2. مجلد images/ احتياطياً
       for (const ext of exts) urls.push(`./images/${clean}.${ext}`);
-      // 3. رابط Raw المباشر من الجذر
       for (const ext of exts) urls.push(`${RAW_BASE}/${clean}.${ext}`);
 
       return [...new Set(urls)];
@@ -487,7 +395,7 @@
     function isValidDzPhone(raw) {
       const digits = String(raw || "").replace(/\D/g, "");
       if (!/^0[567]\d{8}$/.test(digits)) return false;
-      if (/^(\d)\1{9}$/.test(digits)) return false; // أرقام مكررة بالكامل
+      if (/^(\d)\1{9}$/.test(digits)) return false;
       if (/0123456789|1234567890|9876543210/.test(digits)) return false;
       if (/(\d)\1{6,}/.test(digits)) return false;
       return true;
@@ -682,9 +590,12 @@
     async function loadMenu() {
       const statusEl = document.getElementById("connStatus");
       try {
-        const res = await fetch(`${DB_URL}/menu.json`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const res = await fetch(`${DB_URL}/menu.json`, { cache: "no-store" });
+        const rawText = await res.text();
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120)}`);
+        }
+        const data = JSON.parse(rawText);
 
         const items = [];
         if (Array.isArray(data)) {
@@ -706,11 +617,10 @@
       } catch (err) {
         statusEl.textContent = "خطأ في الاتصال";
         document.getElementById("menuList").innerHTML =
-          `<div class="item-card"><div class="item-info">تعذر تحميل القائمة من Firebase.</div></div>`;
+          `<div class="item-card"><div class="item-info">تعذر تحميل القائمة من Firebase.<br><small style="color:var(--muted);">${escapeHtml(err.message)}</small></div></div>`;
       }
     }
 
-    // Checkout modal events
     const modal = document.getElementById("checkoutModal");
     document.getElementById("openCheckoutBtn").onclick = () => {
       updateSummary();
@@ -767,6 +677,12 @@
         return;
       }
 
+      const hasCoords = Boolean(state.userCoords && typeof state.userCoords.lat === "number");
+      const orderType = hasCoords ? "delivery" : "pickup";
+      const mapsUrl = hasCoords
+        ? `https://www.google.com/maps?q=${state.userCoords.lat},${state.userCoords.lng}`
+        : "";
+
       const orderItems = state.items
         .filter((i) => state.cart[i.id] > 0)
         .map((i) => ({
@@ -785,9 +701,14 @@
         deliveryFee: state.deliveryFee,
         roadKm: state.roadKm,
         total: subtotal + state.deliveryFee,
+        type: orderType,
+        lat: hasCoords ? state.userCoords.lat : 0,
+        lng: hasCoords ? state.userCoords.lng : 0,
+        mapsUrl,
         coords: state.userCoords,
-        status: "pending",
-        source: "web_pwa",
+        ticketSeq: Math.floor(Date.now() % 100000),
+        status: "new",
+        source: "web",
         createdAt: Date.now()
       };
 
@@ -801,7 +722,10 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rawText = await res.text();
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120)}`);
+        }
 
         msg.classList.add("ok");
         msg.textContent = "تم إرسال طلبك بنجاح!";
@@ -811,7 +735,7 @@
         setTimeout(() => modal.classList.remove("open"), 1200);
       } catch (err) {
         msg.classList.add("err");
-        msg.textContent = "فشل إرسال الطلب، حاول مرة أخرى.";
+        msg.textContent = `فشل إرسال الطلب: ${err.message}`;
       } finally {
         btn.disabled = false;
       }

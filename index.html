@@ -346,7 +346,7 @@
       <div class="track-card">
         <div style="font-size:13px;font-weight:700;opacity:0.75;">رقم تذكرتك</div>
         <div class="ticket-num" id="tNum">--</div>
-        <div class="status-badge" id="tStatus" style="background:#EF6C00;">جديدة</div>
+        <div class="status-badge" id="tStatus" style="background:#EF6C00;">جاري التحميل...</div>
         <div id="tMeta" style="font-size:14px;margin-bottom:10px;"></div>
         <div id="tItems" class="cart-list" style="text-align:right;"></div>
         <div id="tTotal" style="font-size:18px;font-weight:800;color:var(--primary);margin:10px 0;"></div>
@@ -365,7 +365,6 @@
     </div>
   </div>
 
-  <!-- Supplement Target Picker Modal -->
   <div class="modal-bg" id="suppModal">
     <div class="modal">
       <h2 id="suppModalTitle">أين تريد إضافة السوبليمون؟</h2>
@@ -374,7 +373,6 @@
     </div>
   </div>
 
-  <!-- Checkout Modal -->
   <div class="modal-bg" id="checkoutModal">
     <div class="modal">
       <h2>تأكيد الطلب</h2>
@@ -438,15 +436,8 @@
     let audioCtx = null;
 
     const ALERT_STATUSES = new Set([
-      "accepted",
-      "confirmed",
-      "preparing",
-      "ready",
-      "assigned",
-      "ontheway",
-      "out_for_delivery",
-      "delivered",
-      "rejected"
+      "accepted", "confirmed", "preparing", "ready",
+      "assigned", "ontheway", "out_for_delivery", "delivered", "rejected"
     ]);
 
     const el = (id) => document.getElementById(id);
@@ -592,9 +583,7 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return null;
       if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
 
@@ -820,11 +809,8 @@
         else entry.supplements.push({ name: suppItem.name, price: suppItem.price, qty: 1 });
       } else {
         const key = `${suppItem.key}__standalone`;
-        if (!cart[key]) {
-          cart[key] = { item: suppItem, qty: 1, supplements: [] };
-        } else {
-          cart[key].qty += 1;
-        }
+        if (!cart[key]) cart[key] = { item: suppItem, qty: 1, supplements: [] };
+        else cart[key].qty += 1;
       }
       pendingSuppItem = null;
       el("suppModal").classList.remove("open");
@@ -919,14 +905,8 @@
     el("sendOrderBtn").onclick = async () => {
       const name = el("cName").value.trim();
       const phone = el("cPhone").value.trim();
-      if (!name) {
-        alert("يرجى إدخال الاسم");
-        return;
-      }
-      if (!isValidDzPhone(phone)) {
-        alert("رقم الهاتف الجزائري غير صالح (10 أرقام تبدأ بـ 05/06/07)");
-        return;
-      }
+      if (!name) { alert("يرجى إدخال الاسم"); return; }
+      if (!isValidDzPhone(phone)) { alert("رقم الهاتف الجزائري غير صالح (10 أرقام تبدأ بـ 05/06/07)"); return; }
       const t = getCartTotals();
       if (!t.list.length) return;
 
@@ -946,7 +926,7 @@
         const shiftKey = getShiftKey();
         const seqRef = ref(db, `counters/shifts/${shiftKey}/orderSeq`);
         const tx = await runTransaction(seqRef, (cur) => (Number(cur) || 0) + 1);
-        const seq = tx.snapshot.val();
+        const seq = Math.max(1, Number(tx.snapshot.val()) || 1);
 
         const mapsUrl = coords ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}` : "";
         const orderRef = push(ref(db, "orders"));
@@ -978,6 +958,7 @@
 
         cart = {};
         localCoords = null;
+        renderMenu();
         updateBar();
         el("checkoutModal").classList.remove("open");
         const url = new URL(window.location.href);
@@ -1016,6 +997,7 @@
         if (!snap.exists()) {
           el("tNum").textContent = "?";
           el("tStatus").textContent = "الطلب غير موجود";
+          el("tStatus").style.background = "#C62828";
           return;
         }
         const o = snap.val();
@@ -1080,6 +1062,11 @@
         }
 
         el("tTotal").textContent = `المجموع: ${o.total || 0} دج`;
+      }, (err) => {
+        el("tNum").textContent = "!";
+        el("tStatus").textContent = "تعذر قراءة الطلب (الصلاحيات)";
+        el("tStatus").style.background = "#C62828";
+        el("tMeta").textContent = err && err.message ? err.message : "";
       });
     }
 

@@ -435,6 +435,18 @@
     let localCoords = null;
     let audioCtx = null;
 
+    const ALERT_STATUSES = new Set([
+      "accepted",
+      "confirmed",
+      "preparing",
+      "ready",
+      "assigned",
+      "ontheway",
+      "out_for_delivery",
+      "delivered",
+      "rejected"
+    ]);
+
     const el = (id) => document.getElementById(id);
 
     function isSupplementCategory(cat) {
@@ -1012,7 +1024,7 @@
         el("tStatus").textContent = info.text;
         el("tStatus").style.background = info.color;
 
-        if (lastStatus && lastStatus !== st && (st === "ready" || st === "out_for_delivery" || st === "ontheway")) {
+        if (lastStatus && lastStatus !== st && ALERT_STATUSES.has(st)) {
           if (soundEnabled) playLongAlert();
           showSystemNotification(el("shopName").textContent || "Yalla Go", info.text);
         }

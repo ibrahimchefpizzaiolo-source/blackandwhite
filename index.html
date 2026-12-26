@@ -275,11 +275,7 @@
       margin-bottom: 8px;
     }
 
-    .supp-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .supp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .supp-chip {
       border: 1px solid var(--border);
@@ -348,7 +344,7 @@
       <button class="checkout-btn" id="openCheckoutBtn" disabled>إتمام الطلب</button>
       <div class="totals">
         <strong id="subtotalText">0 دج</strong>
-        <span id="cartCountText">0 وجبة في السلة</span>
+        <span id="cartCountText">0 عنصر في السلة</span>
       </div>
     </div>
   </div>
@@ -360,7 +356,7 @@
       <div class="supp-box" id="suppSection" style="display:none;">
         <div class="supp-title">إضافات (supplément) للطلب</div>
         <div class="field" style="margin-bottom:8px;">
-          <label for="suppTargetItem">ربط الإضافة بوجبة (اختياري)</label>
+          <label for="suppTargetItem">ربط الإضافة بوجبة</label>
           <select id="suppTargetItem"></select>
         </div>
         <div class="supp-chips" id="suppChips"></div>
@@ -417,8 +413,8 @@
       items: [],
       categories: ["الكل"],
       activeCategory: "الكل",
-      cart: {},          // { [itemId]: qty }
-      suppLinks: {},     // { [suppId]: targetItemNameOrGeneral }
+      cart: {},
+      suppLinks: {},
       userCoords: null,
       deliveryFee: 0,
       roadKm: null
@@ -442,11 +438,9 @@
       if (!clean) return [];
       const exts = ["png", "jpg", "jpeg", "webp"];
       const urls = [];
-
       for (const ext of exts) urls.push(`./${clean}.${ext}`);
       for (const ext of exts) urls.push(`./images/${clean}.${ext}`);
       for (const ext of exts) urls.push(`${RAW_BASE}/${clean}.${ext}`);
-
       return [...new Set(urls)];
     }
 
@@ -530,26 +524,19 @@
     function attachSmartImage(thumbEl, item) {
       const candidates = buildImgCandidates(item.img);
       const emoji = fallbackEmoji(item.category);
-
       if (!candidates.length) {
         thumbEl.innerHTML = `<span class="item-fallback">${emoji}</span>`;
         return;
       }
-
       const img = document.createElement("img");
       img.alt = item.name || "وجبة";
       img.loading = "lazy";
       let idx = 0;
-
       img.onerror = () => {
         idx += 1;
-        if (idx < candidates.length) {
-          img.src = candidates[idx];
-        } else {
-          thumbEl.innerHTML = `<span class="item-fallback">${emoji}</span>`;
-        }
+        if (idx < candidates.length) img.src = candidates[idx];
+        else thumbEl.innerHTML = `<span class="item-fallback">${emoji}</span>`;
       };
-
       img.src = candidates[0];
       thumbEl.innerHTML = "";
       thumbEl.appendChild(img);
@@ -558,7 +545,6 @@
     function renderMenu() {
       const list = document.getElementById("menuList");
       list.innerHTML = "";
-
       const filtered =
         state.activeCategory === "الكل"
           ? state.items
@@ -670,8 +656,7 @@
         btn.className = `supp-chip ${qty > 0 ? "active" : ""}`;
         btn.textContent = `${supp.name} +${Number(supp.price || 0)} دج${qty > 0 ? ` (×${qty})` : ""}`;
         btn.onclick = () => {
-          const nextQty = qty + 1;
-          state.cart[supp.id] = nextQty;
+          state.cart[supp.id] = qty + 1;
           if (select.value) state.suppLinks[supp.id] = select.value;
           updateCheckoutBar();
           renderMenu();
@@ -689,7 +674,6 @@
         box.innerHTML = `<div style="color:var(--muted);">السلة فارغة</div>`;
         return;
       }
-
       box.innerHTML = selected
         .map((item) => {
           const qty = state.cart[item.id];
@@ -727,6 +711,33 @@
       document.getElementById("sumDelivery").textContent = formatDzd(state.deliveryFee);
       document.getElementById("sumTotal").textContent = formatDzd(subtotal + state.deliveryFee);
       renderOrderSummaryLines();
+    }
+
+    async function reserveNextTicketSeq() {
+      const fallbackSeq = Math.floor(Date.now() % 100000);
+      try {
+        const shiftRes = await fetch(`${DB_URL}/counters/ticketShift.json`, { cache: "no-store" });
+        if (!shiftRes.ok) return fallbackSeq;
+        const shiftKeyRaw = await shiftRes.json();
+        const shiftKey = String(shiftKeyRaw || "").trim();
+        if (!shiftKey) return fallbackSeq;
+
+        const seqUrl = `${DB_URL}/counters/shifts/${encodeURIComponent(shiftKey)}/orderSeq.json`;
+        const curRes = await fetch(seqUrl, { cache: "no-store" });
+        if (!curRes.ok) return fallbackSeq;
+        const curVal = Number(await curRes.json());
+        const nextSeq = Number.isFinite(curVal) && curVal >= 1 ? Math.floor(curVal) + 1 : 1;
+
+        const putRes = await fetch(seqUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nextSeq)
+        });
+        if (putRes.ok) return nextSeq;
+        return fallbackSeq;
+      } catch {
+        return fallbackSeq;
+      }
     }
 
     async function loadMenu() {
@@ -818,53 +829,63 @@
         return;
       }
 
-      const hasCoords = Boolean(state.userCoords && typeof state.userCoords.lat === "number");
-      const orderType = hasCoords ? "delivery" : "pickup";
-      const mapsUrl = hasCoords
-        ? `https://www.google.com/maps?q=${state.userCoords.lat},${state.userCoords.lng}`
-        : "";
-
-      const orderItems = state.items
-        .filter((i) => (state.cart[i.id] || 0) > 0)
-        .map((i) => ({
-          id: i.id,
-          name: i.name,
-          price: Number(i.price || 0),
-          qty: state.cart[i.id],
-          isSupplement: isSupplement(i),
-          forItem: isSupplement(i) ? (state.suppLinks[i.id] || "") : ""
-        }));
-
-      const supplementsSummary = orderItems
-        .filter((i) => i.isSupplement)
-        .map((i) => `${i.name} ×${i.qty}${i.forItem ? ` (${i.forItem})` : ""}`);
-
-      const payload = {
-        customerName: name,
-        phone,
-        note,
-        items: orderItems,
-        supplements: supplementsSummary,
-        subtotal,
-        deliveryFee: state.deliveryFee,
-        roadKm: state.roadKm,
-        total: subtotal + state.deliveryFee,
-        type: orderType,
-        lat: hasCoords ? state.userCoords.lat : 0,
-        lng: hasCoords ? state.userCoords.lng : 0,
-        mapsUrl,
-        coords: state.userCoords,
-        ticketSeq: Math.floor(Date.now() % 100000),
-        status: "new",
-        source: "web",
-        createdAt: Date.now()
-      };
-
       const btn = document.getElementById("submitOrderBtn");
       btn.disabled = true;
-      msg.textContent = "جاري إرسال الطلب...";
+      msg.textContent = "جاري حجز رقم التذكرة وإرسال الطلب...";
 
       try {
+        const ticketSeq = await reserveNextTicketSeq();
+        const hasCoords = Boolean(state.userCoords && typeof state.userCoords.lat === "number");
+        const orderType = hasCoords ? "delivery" : "pickup";
+        const mapsUrl = hasCoords
+          ? `https://www.google.com/maps?q=${state.userCoords.lat},${state.userCoords.lng}`
+          : "";
+
+        const orderItems = state.items
+          .filter((i) => (state.cart[i.id] || 0) > 0)
+          .map((i) => {
+            const supp = isSupplement(i);
+            const forItem = supp ? (state.suppLinks[i.id] || "") : "";
+            return {
+              id: i.id,
+              name: supp && forItem ? `${i.name} (${forItem})` : i.name,
+              baseName: i.name,
+              price: Number(i.price || 0),
+              qty: state.cart[i.id],
+              isSupplement: supp,
+              forItem
+            };
+          });
+
+        const supplementsSummary = orderItems
+          .filter((i) => i.isSupplement)
+          .map((i) => `${i.baseName} ×${i.qty}${i.forItem ? ` (${i.forItem})` : ""}`);
+
+        const finalNote = supplementsSummary.length
+          ? `${note ? note + " | " : ""}إضافات: ${supplementsSummary.join("، ")}`
+          : note;
+
+        const payload = {
+          customerName: name,
+          phone,
+          note: finalNote,
+          items: orderItems,
+          supplements: supplementsSummary,
+          subtotal,
+          deliveryFee: state.deliveryFee,
+          roadKm: state.roadKm,
+          total: subtotal + state.deliveryFee,
+          type: orderType,
+          lat: hasCoords ? state.userCoords.lat : 0,
+          lng: hasCoords ? state.userCoords.lng : 0,
+          mapsUrl,
+          coords: state.userCoords,
+          ticketSeq,
+          status: "new",
+          source: "web",
+          createdAt: Date.now()
+        };
+
         const res = await fetch(`${DB_URL}/orders.json`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -874,12 +895,12 @@
         if (!res.ok) throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120)}`);
 
         msg.classList.add("ok");
-        msg.textContent = "تم إرسال طلبك بنجاح!";
+        msg.textContent = `تم إرسال طلبك بنجاح! رقم التذكرة: ${ticketSeq}`;
         state.cart = {};
         state.suppLinks = {};
         updateCheckoutBar();
         renderMenu();
-        setTimeout(() => modal.classList.remove("open"), 1200);
+        setTimeout(() => modal.classList.remove("open"), 1400);
       } catch (err) {
         msg.classList.add("err");
         msg.textContent = `فشل إرسال الطلب: ${err.message}`;

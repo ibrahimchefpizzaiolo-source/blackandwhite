@@ -349,7 +349,6 @@
         <div id="tItems" class="cart-list" style="text-align:right;"></div>
         <div id="tTotal" style="font-size:18px;font-weight:800;color:var(--primary);margin:10px 0;"></div>
         <button class="btn-primary" id="soundBtn" style="width:100%;margin-bottom:8px;">🔔 تفعيل التنبيه الطويل والاهتزاز</button>
-        <button class="btn-outline" id="testAlertBtn" style="width:100%;margin-bottom:8px;">🔊 تجربة الصوت والاهتزاز</button>
         <button class="btn-outline" id="newOrderBtn" style="width:100%;">➕ طلب جديد</button>
       </div>
     </div>
@@ -1067,13 +1066,7 @@
           await Notification.requestPermission();
         } catch (e) {}
       }
-      playLongAlert();
       el("soundBtn").textContent = "🔊 التنبيه الطويل والاهتزاز مُفعّلان";
-    };
-
-    el("testAlertBtn").onclick = () => {
-      soundEnabled = true;
-      playLongAlert();
     };
 
     el("newOrderBtn").onclick = () => {

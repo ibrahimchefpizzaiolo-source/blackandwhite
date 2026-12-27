@@ -237,7 +237,9 @@
       flex-wrap: wrap;
       margin-bottom: 10px;
     }
-    .loc-status { font-size: 12px; opacity: 0.85; font-weight: 700; }
+    .loc-status { font-size: 12px; opacity: 0.9; font-weight: 700; }
+    .loc-status.ok { color: #2E7D32; }
+    .loc-status.warn { color: #C62828; }
     .cart-list {
       background: var(--bg);
       border-radius: 14px;
@@ -391,7 +393,7 @@
         <input id="cPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="05 / 06 / 07..." />
       </div>
 
-      <div class="loc-row" id="locBox" style="display:none;">
+      <div class="loc-row" id="locBox">
         <button type="button" class="btn-outline" id="pickLocBtn" style="margin-top:0;">📍 تأكيد الموقع المحلي</button>
         <span class="loc-status" id="locStatus">لم يُحدَّد بعد</span>
       </div>
@@ -414,6 +416,7 @@
 
     const RAW_BASE = "https://raw.githubusercontent.com/ibrahimchefpizzaiolo-source/blackandwhite/refs/heads/main";
     const SHOP_COORDS = { lat: 35.095047, lng: -1.862395 };
+    const MAX_SHOP_RADIUS_METERS = 200;
     const BASE_DELIVERY_FEE = 100;
     const EXTRA_KM_FEE = 50;
     const FREE_KM_LIMIT = 2;
@@ -442,6 +445,10 @@
 
     const el = (id) => document.getElementById(id);
 
+    function isShopProximityRequired(type = orderType) {
+      return type === "dinein" || type === "takeaway";
+    }
+
     function isSupplementCategory(cat) {
       const c = String(cat || "").trim().toLowerCase();
       return c === "supplément" || c === "supplement" || c === "supplements" || c === "إضافات";
@@ -465,6 +472,10 @@
         Math.sin(dLat / 2) ** 2 +
         Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
       return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    function haversineMeters(a, b) {
+      return Math.round(haversineKm(a, b) * 1000);
     }
 
     function calcDeliveryFee(coords) {
@@ -523,48 +534,84 @@
       container.appendChild(img);
     }
 
+    function setLocStatus(text, tone = "") {
+      const node = el("locStatus");
+      node.textContent = text;
+      node.classList.remove("ok", "warn");
+      if (tone) node.classList.add(tone);
+    }
+
     function requestLocalLocation() {
       return new Promise((resolve, reject) => {
         if (!navigator.geolocation) {
+          setLocStatus("الموقع الجغرافي غير مدعوم على هذا الجهاز", "warn");
           reject(new Error("الموقع الجغرافي غير مدعوم على هذا الجهاز"));
           return;
         }
-        el("locStatus").textContent = "جاري تحديد الموقع...";
+        setLocStatus("جاري تحديد الموقع...");
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            localCoords = {
+            const coords = {
               lat: Number(pos.coords.latitude.toFixed(6)),
               lng: Number(pos.coords.longitude.toFixed(6))
             };
+            localCoords = coords;
             try {
-              localStorage.setItem("yallago_last_coords", JSON.stringify(localCoords));
+              localStorage.setItem("yallago_last_coords", JSON.stringify(coords));
             } catch (e) {}
-            const info = calcDeliveryFee(localCoords);
-            el("locStatus").textContent =
-              info.roadKm !== null
-                ? `${localCoords.lat}, ${localCoords.lng} (${info.roadKm} كم - ${info.fee} دج)`
-                : `${localCoords.lat}, ${localCoords.lng}`;
+
+            if (isShopProximityRequired()) {
+              const distM = haversineMeters(SHOP_COORDS, coords);
+              if (distM > MAX_SHOP_RADIUS_METERS) {
+                setLocStatus(`أنت بعيد عن المحل (${distM} م — المسموح ${MAX_SHOP_RADIUS_METERS} م)`, "warn");
+              } else {
+                setLocStatus(`قريب من المحل (${distM} م) ✓`, "ok");
+              }
+            } else {
+              const info = calcDeliveryFee(coords);
+              setLocStatus(
+                info.roadKm !== null
+                  ? `${coords.lat}, ${coords.lng} (${info.roadKm} كم - ${info.fee} دج)`
+                  : `${coords.lat}, ${coords.lng}`,
+                "ok"
+              );
+            }
             renderCheckoutSummary();
-            resolve(localCoords);
+            resolve(coords);
           },
           () => {
-            el("locStatus").textContent = "تعذر الحصول على الموقع";
-            reject(new Error("تعذر تأكيد الموقع المحلي للتوصيل"));
+            setLocStatus("تعذر الحصول على الموقع — فعّل GPS واسمح بالوصول", "warn");
+            reject(new Error("تعذر تأكيد الموقع المحلي. يرجى تفعيل الموقع والسماح بالوصول."));
           },
-          { enableHighAccuracy: true, timeout: 10000 }
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         );
       });
     }
 
     function syncOrderTypeUI() {
-      const isDelivery = orderType === "delivery";
-      el("locBox").style.display = isDelivery ? "flex" : "none";
-      if (!isDelivery) {
-        localCoords = null;
-        el("locStatus").textContent = "غير مطلوب";
+      el("locBox").style.display = "flex";
+      if (isShopProximityRequired()) {
+        if (!localCoords) {
+          setLocStatus(`مطلوب: يجب أن تكون ضمن ${MAX_SHOP_RADIUS_METERS} م من المحل`, "warn");
+        } else {
+          const distM = haversineMeters(SHOP_COORDS, localCoords);
+          if (distM > MAX_SHOP_RADIUS_METERS) {
+            setLocStatus(`أنت بعيد عن المحل (${distM} م — المسموح ${MAX_SHOP_RADIUS_METERS} م)`, "warn");
+          } else {
+            setLocStatus(`قريب من المحل (${distM} م) ✓`, "ok");
+          }
+        }
       } else if (!localCoords) {
         const info = calcDeliveryFee(null);
-        el("locStatus").textContent = `لم يُحدَّد بعد (ابتداءً من ${info.fee} دج)`;
+        setLocStatus(`لم يُحدَّد بعد (ابتداءً من ${info.fee} دج)`);
+      } else {
+        const info = calcDeliveryFee(localCoords);
+        setLocStatus(
+          info.roadKm !== null
+            ? `${localCoords.lat}, ${localCoords.lng} (${info.roadKm} كم - ${info.fee} دج)`
+            : `${localCoords.lat}, ${localCoords.lng}`,
+          "ok"
+        );
       }
     }
 
@@ -888,7 +935,6 @@
     };
     el("closeModalBtn").onclick = () => el("checkoutModal").classList.remove("open");
     el("pickLocBtn").onclick = () => {
-      if (orderType !== "delivery") return;
       requestLocalLocation().catch(() => {});
     };
 
@@ -914,11 +960,21 @@
 
       const btn = el("sendOrderBtn");
       btn.disabled = true;
-      btn.textContent = "جاري الإرسال...";
+      btn.textContent = "جاري التحقق والإرسال...";
 
       try {
         let coords = null;
-        if (orderType === "delivery") {
+        let distanceMeters = null;
+
+        if (isShopProximityRequired()) {
+          coords = await requestLocalLocation();
+          distanceMeters = haversineMeters(SHOP_COORDS, coords);
+          if (distanceMeters > MAX_SHOP_RADIUS_METERS) {
+            throw new Error(
+              `يجب أن تكون قريباً من المحل (ضمن ${MAX_SHOP_RADIUS_METERS} متر). المسافة الحالية: ${distanceMeters} متر.`
+            );
+          }
+        } else if (orderType === "delivery") {
           coords = localCoords || await requestLocalLocation();
         }
 
@@ -937,6 +993,7 @@
           items: t.list,
           subtotal: t.subtotal,
           roadKm: delivery.roadKm,
+          distanceMeters,
           deliveryFee: delivery.fee,
           total: t.subtotal + delivery.fee,
           type: orderType,
@@ -953,7 +1010,7 @@
 
         await set(orderRef, payload);
         try {
-          localStorage.setItem(`yallago_order_${orderRef.key}`, JSON.stringify({ phone, coords, at: now }));
+          localStorage.setItem(`yallago_order_${orderRef.key}`, JSON.stringify({ phone, coords, distanceMeters, at: now }));
         } catch (e) {}
 
         cart = {};
